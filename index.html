@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>โปรแกรมคำนวณและประเมินสูตรอาหารสัตว์น้ำขั้นพื้นฐาน</title>
+    <style>
+        /* โทนสีและพื้นหลัง */
+        body {
+            background-color: #004d40; 
+            font-family: 'Sarabun', Tahoma, sans-serif;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            background-color: #F0FDF4; 
+            width: 100%;
+            max-width: 1300px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        
+        /* Header */
+        .header-box { 
+            background: linear-gradient(135deg, #0f5132, #146c43); 
+            color: white; 
+            text-align: center; 
+            border-radius: 10px; 
+            padding: 25px 20px; 
+            margin-bottom: 20px; 
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.2);
+        }
+        .header-box h1 { margin: 0 0 5px 0; font-size: 32px; font-weight: bold; text-shadow: 1px 1px 3px rgba(0,0,0,0.4); line-height: 1.3;}
+        .header-box .subtitle-eng { font-size: 16px; margin-bottom: 15px; font-weight: normal; opacity: 0.9;}
+        .header-box h2 { margin: 0 0 15px 0; font-size: 18px; font-weight: bold; line-height: 1.4; color: #ffeb3b;}
+        
+        .badges { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-top: 20px;}
+        .badge { padding: 8px 18px; border-radius: 20px; font-size: 14px; color: white; font-weight: bold; display: flex; align-items: center; gap: 5px; cursor: pointer; transition: 0.2s;}
+        .badge:hover { opacity: 0.9; transform: scale(1.02); }
+        .badge.location { background-color: #4CAF50; border: 1px solid #388E3C; }
+        .badge.user { background-color: #e65100; border: 1px solid #bf360c; }
+        .badge.views { background-color: #1976D2; border: 1px solid #1565C0; cursor: default; }
+        
+        /* File System */
+        .file-system { background-color: #f1f8e9; border: 2px dashed #4caf50; border-radius: 10px; padding: 20px; margin-bottom: 15px; }
+        .file-top-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 15px; width: 100%; margin-top: 15px; align-items: center;}
+        .file-action-group { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        
+        /* Buttons */
+        button { padding: 8px 15px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; color: white; transition: 0.2s; font-family: inherit;}
+        button:hover { opacity: 0.9; transform: translateY(-1px);}
+        .btn-add { background-color: #4CAF50; }
+        .btn-remove { background-color: #f44336; }
+        .btn-process { background-color: #FF9800; font-size: 18px; padding: 12px 30px; display: block; margin: 20px auto; width: 50%; box-shadow: 0 4px 6px rgba(0,0,0,0.2);}
+        .btn-save-teal { background-color: #00897b; font-size: 14px; padding: 10px 20px;}
+        .btn-load-orange { background-color: #e64a19; font-size: 14px; padding: 10px 20px;}
+        .btn-history-grey { background-color: #78909c; font-size: 14px; padding: 10px 20px; margin-top: 15px;}
+        .btn-clear { background-color: #9e9e9e; font-size: 14px; padding: 10px 20px;}
+        .btn-exit { background-color: #d32f2f; font-size: 14px; padding: 10px 20px;}
+        
+        /* Sections & Tables */
+        .section { background: white; border-radius: 8px; padding: 15px; margin-bottom: 20px; border-left: 5px solid #006666; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        h3 { color: #006666; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; font-size: 18px;}
+        
+        .table-responsive { overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; font-size: 14px; min-width: 800px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+        th { background-color: #e0f2f1; color: #004d40; white-space: nowrap; position: relative;}
+        
+        input[type="number"], input[type="text"], select { width: 100%; padding: 6px; border: 1px solid #aaa; border-radius: 4px; text-align: center; box-sizing: border-box; font-family: inherit;}
+        input[type="text"] { text-align: left; }
+        input:focus, select:focus { background-color: #fff9c4; outline: 2px solid #006666; }
+        .highlight-input { background-color: #f1f8e9; border: 1px solid #8bc34a !important; }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+        
+        .spec-box { background: #f9f9f9; padding: 12px; border-radius: 6px; border: 1px solid #ddd; position: relative; margin-bottom: 10px; transition: 0.3s;}
+        .spec-box:hover { border-color: #8bc34a; background: #f1f8e9; }
+        .spec-close-btn { position: absolute; top: 5px; right: 5px; background: #ffcdd2; color: #c62828; border: none; border-radius: 4px; width: 22px; height: 22px; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold;}
+        .spec-close-btn:hover { background: #e53935; color: white; }
+        
+        .form-group { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;}
+        .form-group label { flex: 1; text-align: left; min-width: 150px; font-size: 14px; font-weight: bold; color: #333;}
+        .form-group input, .form-group select { flex: 0.5; min-width: 100px;}
+        
+        .form-group-col { margin-bottom: 10px; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch;}
+        .form-group-col label { margin-bottom: 5px; font-size: 14px; font-weight: bold; color: #333;}
+        
+        .btn-del-col { background: #ff5252; color: white; border: none; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; cursor: pointer; padding: 0; margin-left: 5px; vertical-align: middle; font-weight:bold; }
+        .btn-del-col:hover { background: #d50000; transform: scale(1.1);}
+
+        /* Result Panel & Feedback */
+        .result-panel { border-left: none; padding: 0; background: transparent; box-shadow: none; }
+        .result-sub-header { color: #1565C0; font-size: 16px; font-weight: bold; margin-bottom: 10px; border-bottom: 2px solid #1565C0; padding-bottom: 5px;}
+        .table-eval th, .table-recipe th { background-color: #1565C0; color: white; border: 1px solid #dee2e6;}
+        .table-eval td, .table-recipe td { border: 1px solid #dee2e6; }
+        .table-recipe tfoot td { background-color: #ffe0b2 !important; color: #d32f2f !important; font-weight: bold; border-top: 2px solid #ffb74d;}
+        .status-pass { color: #2e7d32; font-weight: bold; }
+        .status-fail { color: #d32f2f; font-weight: bold; }
+        
+        .econ-box { background: white; border: 1px solid #81c784; border-radius: 8px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 20px;}
+        
+        .qa-box { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .qa-grade-container { text-align: center; color: white; border-radius: 8px; padding: 25px; margin-bottom: 15px; transition: 0.3s; }
+        .qa-title { font-size: 24px; font-weight: bold; margin-bottom: 5px;}
+        .qa-score { font-size: 65px; font-weight: bold; line-height: 1; margin: 5px 0;}
+        .qa-feedback { background-color: #ffe0b2; color: #e65100; padding: 15px; border-radius: 5px; border-left: 5px solid #ff9800; font-weight: bold; margin-bottom: 20px;}
+        .qa-list { text-align: left; font-size: 14px; line-height: 1.8; }
+        .qa-list h4 { color: #1565c0; margin-top: 20px; margin-bottom: 10px; border-bottom: 1px dotted #ccc; padding-bottom: 5px;}
+        .qa-list ul { margin-top: 0; padding-left: 20px; list-style-type: none;}
+        .qa-list li { margin-bottom: 8px; position: relative; }
+        .qa-list li::before { content: "•"; color: #000; font-weight: bold; display: inline-block; width: 1em; margin-left: -1em;}
+        
+        .history-container { display: none; margin-top: 20px; background: white; border: 1px solid #c8e6c9; border-radius: 8px; padding: 15px; }
+        .history-header-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e0f2f1; padding-bottom: 10px; margin-bottom: 15px; }
+        .history-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; border: 1px solid #eee; border-radius: 5px; background: #fafafa; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;}
+
+        #exit_screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #004d40; z-index: 9999; color: white; flex-direction: column; justify-content: center; align-items: center; text-align: center;}
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr !important; }
+            .header-box h1 { font-size: 24px !important; line-height: 1.4; word-wrap: break-word;}
+            .header-box h2 { font-size: 15px !important; line-height: 1.5; word-wrap: break-word;}
+            .badge { font-size: 12px !important; padding: 8px 12px !important; width: 100%; justify-content: center;}
+            .file-top-row { flex-direction: column; align-items: stretch; }
+            .file-action-group { width: 100%; justify-content: space-between; flex-direction: column; align-items: stretch;}
+            .file-action-group input, .file-action-group button { width: 100% !important; margin-bottom: 5px;}
+            .btn-process { width: 100% !important; font-size: 16px !important; }
+            .btn-clear, .btn-exit { width: 100%; margin-bottom: 5px; }
+            .bottom-buttons { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="exit_screen">
+    <h1 style="font-size: 36px; margin-bottom: 10px;">ออกจากระบบเรียบร้อยแล้ว</h1>
+    <p>ขอบคุณที่ใช้งานโปรแกรมคำนวณและประเมินสูตรอาหารสัตว์น้ำ</p>
+    <button onclick="location.reload()" style="background: white; color: #004d40; margin-top: 20px; padding: 10px 20px; font-size: 18px; border-radius: 8px; cursor: pointer; border:none; font-weight:bold;">เปิดโปรแกรมใหม่</button>
+</div>
+
+<div class="container" id="main_app">
+    <!-- Header -->
+    <div class="header-box">
+        <h1>โปรแกรมคำนวณและประเมิน<br><span class="text-yellow">สูตรอาหารสัตว์น้ำขั้นพื้นฐาน</span></h1>
+        <div class="subtitle-eng">(Basic Aquaculture Feed Formulation & Evaluation Program)</div>
+        <h2>ออกแบบและพัฒนาโปรแกรมโดย <span class="text-yellow">รศ.ดร.เจษฎา อิสเหาะ</span></h2>
+        <div class="badges">
+            <span class="badge location" id="badge_location" onclick="getLocation()" title="คลิกเพื่ออัปเดตตำแหน่ง GPS">📍 กำลังค้นหาตำแหน่ง...</span>
+            <span class="badge user" id="badge_user" onclick="promptEmail()" title="คลิกเพื่อตั้งค่าอีเมลผู้ใช้งาน">👤 ผู้ใช้: ระบุอีเมล</span>
+            <span class="badge views" title="นับสะสมต่อเนื่องแบบออฟไลน์">🌐 ผู้ใช้งานสะสมรวม: <span id="view_counter">193</span> ครั้ง</span>
+        </div>
+    </div>
+
+    <!-- File System -->
+    <div class="file-system">
+        <strong style="color:#00796b; font-size: 18px;">💾 ระบบจัดการข้อมูล (บันทึกเพื่อใช้ต่อ / เรียกใช้ชุดข้อมูลเดิม)</strong>
+        <div class="file-top-row">
+            <div class="file-action-group">
+                <input type="text" id="filename" placeholder="ตั้งชื่อไฟล์ เช่น data_fish" style="width: 250px; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                <button class="btn-save-teal" onclick="saveToHistoryAndDownload()">บันทึกเป็นไฟล์</button>
+            </div>
+            <div class="file-action-group">
+                <input type="file" id="fileLoad" accept=".json" style="padding: 8px; background: white; border: 1px solid #ccc; border-radius: 5px; width: 250px;">
+                <button class="btn-load-orange" onclick="loadFromFileBtn()">📁 โหลดและรับข้อมูลใหม่</button>
+            </div>
+        </div>
+        <button class="btn-history-grey" onclick="toggleHistory()">ดูประวัติการบันทึกย้อนหลัง</button>
+
+        <div id="inline_history_section" class="history-container">
+            <div class="history-header-row">
+                <strong style="color: #00796b; font-size: 16px;">ประวัติการบันทึกข้อมูลล่าสุด</strong>
+                <button style="background-color: #ef5350;" onclick="clearAllHistory()">🗑️ ลบประวัติทั้งหมด</button>
+            </div>
+            <div id="history_list" style="display: flex; flex-direction: column;"></div>
+        </div>
+    </div>
+
+    <div class="bottom-buttons" style="display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 20px;">
+        <button class="btn-clear" onclick="clearForm()">🧹 ล้างข้อมูลบนฟอร์ม</button>
+        <button class="btn-exit" onclick="exitProgram()">🚪 ออกจากโปรแกรม</button>
+    </div>
+
+    <!-- Section 1: Simplified Specs -->
+    <div class="section" id="sec1">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; border-bottom: 2px solid #1565C0; padding-bottom: 10px; margin-bottom: 15px;">
+            <h3 style="margin:0; border:none; padding:0; color:#1565C0;">1. การกำหนดสเปกอาหารเป้าหมายขั้นพื้นฐาน (ซ่อนสเปกที่ไม่ต้องการได้)</h3>
+            <button style="background:#607d8b; font-size:12px; padding:6px 12px;" onclick="restoreSpecs()" title="กู้คืนกล่องสเปกที่ถูกซ่อน">🔄 กู้คืนสเปกทั้งหมด</button>
+        </div>
+        
+        <div class="grid-2">
+            <div>
+                <!-- สเปก 1: ชนิดสัตว์น้ำ -->
+                <div class="spec-box" id="spec_box_species" style="border-left:4px solid #4CAF50; background:#e8f5e9;">
+                    <div class="form-group-col">
+                        <label style="color:#2e7d32;">1) ชนิดสัตว์น้ำเป้าหมาย:</label>
+                        <select id="target_species" class="save-input" onchange="toggleCustomSpecies()" style="font-weight:bold; padding:8px; border:1px solid #81c784; width:100%; border-radius:4px;">
+                            <option value="tilapia">ปลานิล / ปลาทับทิม (Tilapia)</option>
+                            <option value="catfish">ปลาดุก (Catfish)</option>
+                            <option value="seabass">ปลากะพงขาว (Asian Seabass)</option>
+                            <option value="shrimp">กุ้งขาวแวนนาไม (Whiteleg Shrimp)</option>
+                            <option value="pangasius">ปลาสวาย (Pangasius)</option>
+                            <option value="custom">-- กำหนดเอง (Custom) --</option>
+                        </select>
+                    </div>
+                    <!-- กล่องพิมพ์ชื่ออิสระ กรณีเลือกกำหนดเอง -->
+                    <div class="form-group-col" id="custom_species_group" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #a5d6a7;">
+                        <label style="color:#2e7d32; font-size:13px; margin-bottom:5px;">ระบุชื่อสัตว์น้ำ (พิมพ์เอง):</label>
+                        <input type="text" id="custom_species_name" class="save-input" placeholder="ตัวอย่างเช่น ปลาช่อน, ปลาสลิด..." style="font-weight:bold; border:1px solid #4CAF50; width:100%;">
+                    </div>
+                </div>
+                
+                <!-- สเปก 2: รูปแบบอาหาร -->
+                <div class="spec-box" id="spec_box_form" style="border-left:4px solid #ff9800; background:#fff3e0;">
+                    <div class="form-group" style="border-bottom:none;">
+                        <label style="color:#e65100;">2) รูปแบบอาหารที่ต้องการผลิต:</label>
+                        <select id="feed_form" class="save-input" onchange="updateMoistureTarget()" style="font-weight:bold; padding:8px; border:1px solid #ffb74d;">
+                            <option value="dry">อาหารสภาพแห้ง (Dry Feed)</option>
+                            <option value="semi_moist">อาหารสภาพกึ่งเปียกกึ่งแห้ง (Semi-Moist Feed)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- สเปก 3: สัดส่วนพืชสัตว์ -->
+                <div class="spec-box spec-container" id="spec_box_ratio" style="padding-right:30px;">
+                    <button class="spec-close-btn" onclick="hideSpec('spec_box_ratio')" title="ซ่อนสเปกนี้">✖</button>
+                    <div class="form-group" style="border-bottom:none; margin-top:5px;">
+                        <label>3) สัดส่วนโปรตีน (พืช : สัตว์):</label>
+                        <div style="display:flex; gap:5px; flex:0.5; min-width:100px; align-items:center;">
+                            <input type="number" id="spec_ratio_p" class="save-input highlight-input" value="1" style="width:100%;" oninput="toggleTypeColumn()"> 
+                            <span style="font-weight:bold;">:</span> 
+                            <input type="number" id="spec_ratio_a" class="save-input highlight-input" value="1" style="width:100%;" oninput="toggleTypeColumn()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <!-- สเปก 4: โปรตีน -->
+                <div class="spec-box spec-container" id="spec_box_p" style="padding-right:30px;">
+                    <button class="spec-close-btn" onclick="hideSpec('spec_box_p')" title="ซ่อนสเปกนี้">✖</button>
+                    <div class="form-group" style="border-bottom:none; margin-top:5px;">
+                        <label>4) % โปรตีนในอาหารที่ต้องการ (≥):</label>
+                        <input type="number" id="spec_p" class="save-input highlight-input" value="32" style="font-weight:bold; font-size:16px;">
+                    </div>
+                </div>
+                
+                <!-- สเปก 5: ความชื้น -->
+                <div class="spec-box spec-container" id="spec_box_m" style="padding-right:30px;">
+                    <button class="spec-close-btn" onclick="hideSpec('spec_box_m')" title="ซ่อนสเปกนี้">✖</button>
+                    <div class="form-group" style="border-bottom:none; margin-top:5px;">
+                        <label>5) % ความชื้นเป้าหมาย (≤):</label>
+                        <input type="number" id="spec_m" class="save-input" value="12" readonly style="background:#eeeeee; font-weight:bold; color:#757575;" title="ปรับอัตโนมัติตามรูปแบบอาหาร (แห้ง 12% / กึ่งเปียก 25%)">
+                    </div>
+                </div>
+
+                <!-- สเปก 6: ต้นทุน -->
+                <div class="spec-box spec-container" id="spec_box_cost" style="padding-right:30px;">
+                    <button class="spec-close-btn" onclick="hideSpec('spec_box_cost')" title="ซ่อนสเปกนี้">✖</button>
+                    <div class="form-group" style="border-bottom:none; margin-top:5px;">
+                        <label>6) ต้นทุนเป้าหมายไม่เกิน (บ./กก.) (≤):</label>
+                        <input type="number" id="spec_cost" class="save-input" value="20" style="font-weight:bold; font-size:16px;">
+                    </div>
+                </div>
+
+                <!-- สเปก 7: ปริมาณ (ซ่อนไม่ได้ เพราะต้องใช้เป็นฐานคำนวณน้ำหนัก) -->
+                <div class="spec-box" id="spec_box_amount" style="border-left:4px solid #1976D2; background:#f5f5f5;">
+                    <div class="form-group" style="border-bottom:none;">
+                        <label style="color:#1565C0;">7) ปริมาณอาหารที่ต้องการผลิต (กก.):</label>
+                        <input type="number" id="spec_amount" class="save-input" value="100" style="font-weight:bold; font-size:16px; border:2px solid #1976D2;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 2 -->
+    <div class="section" id="sec2">
+        <h3>2. ปริมาณและวัตถุดิบที่ต้อง Fix (ตารางจะซิงค์ข้อมูลกับตารางที่ 3 อัตโนมัติ)</h3>
+        <p style="font-size:13px; color:#e65100; margin-top:-5px;">* ปริมาณและการคำนวณโปรตีนในตารางนี้ จะถูกใช้เป็น "ฐานแห้ง (Dry Basis)" เสมอ เพื่อความแม่นยำในการคำนวณสมดุล</p>
+        <div class="table-responsive">
+            <table id="table_fix">
+                <thead>
+                    <tr>
+                        <th style="width: 30%;">ชนิดวัตถุดิบ (Fix)</th>
+                        <th style="width: 20%; background:#fff3e0; color:#e65100;">%โปรตีน (ฐานแห้ง)</th>
+                        <th style="width: 20%;">ปริมาณที่ต้องการใช้ (%)</th>
+                        <th style="width: 20%; background:#fff3e0; color:#e65100;">%โปรตีนที่ได้ในสูตร</th>
+                        <th style="width: 10%;">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody_fix"></tbody>
+            </table>
+        </div>
+        <button class="btn-add" onclick="addFixRow()">+ เพิ่มวัตถุดิบ Fix</button>
+        
+        <div style="background:#e3f2fd; padding:15px; border-radius:8px; margin-top:15px;" class="grid-2">
+            <div style="text-align: left;">
+                <strong>รวมปริมาณที่ทราบแล้ว (Fix):</strong> <span id="sum_fix_amount">0</span> %<br>
+                <strong style="color:#1565C0;">รวม % โปรตีนที่ทราบแล้ว: <span id="sum_fix_protein">0</span> %</strong>
+            </div>
+            <div style="text-align: left;">
+                <strong style="color:red;">ปริมาณวัตถุดิบที่เหลือ:</strong> <span id="remain_amount">100</span> %<br>
+                <strong style="color:red;" class="col-p">% โปรตีนที่ต้องหาเพิ่ม: <span id="remain_protein">0</span> %</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 3 -->
+    <div class="section" id="sec3">
+        <h3>3. ข้อมูลทางโภชนาการของวัตถุดิบ (เฉพาะกลุ่มที่ Fix ตามลำดับ)</h3>
+        <p style="font-size:13px; color:#e65100; margin-top:-5px;">* หากวัตถุดิบมีความชื้น &gt; 12% (เช่น ปลาสด) ระบบจะคำนวณปรับค่าโปรตีนให้อยู่ในสภาพแห้ง (10% Moisture) อัตโนมัติ เพื่อนำเข้าสมการ</p>
+        <div class="table-responsive">
+            <table id="table_nutri_fix">
+                <thead>
+                    <tr>
+                        <th style="width:25%">ชนิดวัตถุดิบ (ซิงค์จากตาราง 2)</th>
+                        <th style="width:15%">%ความชื้น <button class="btn-del-col" onclick="removeCol('m')" title="ลบคอลัมน์นี้ออกจากการคำนวณ">✖</button></th>
+                        <th style="width:15%; background:#e8f5e9; color:#2e7d32;" title="คำนวณอัตโนมัติ (100 - ความชื้น)">%น้ำหนักแห้ง<br>(DM)</th>
+                        <th style="width:15%">%โปรตีน<br>(As-Fed) <button class="btn-del-col" onclick="removeCol('p')" title="ลบคอลัมน์นี้ออกจากการคำนวณ">✖</button></th>
+                        <th style="width:15%; background:#fff3e0; color:#e65100;" title="โปรตีนที่ถูกปรับสภาพความชื้นเป็น 10% เพื่อใช้คำนวณสมการ">%โปรตีน<br>(สภาพแห้ง)</th>
+                        <th style="width:15%">ราคา/กก. <button class="btn-del-col" onclick="removeCol('cost')" title="ลบคอลัมน์นี้ออกจากการคำนวณ">✖</button></th>
+                        <th class="col-type">ประเภท</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody_nutri_fix"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Section 4 -->
+    <div class="section" id="sec4">
+        <h3>4. ข้อมูลทางโภชนาการกลุ่มวัตถุดิบที่ยังไม่ทราบปริมาณ (ระบุอัตราส่วน)</h3>
+        <h4 style="color: #004d40; margin-bottom: 5px;">4.1 กลุ่มวัตถุดิบโปรตีนสูง</h4>
+        <div class="table-responsive">
+            <table id="table_nutri_var_high">
+                <thead>
+                    <tr>
+                        <th style="width:25%">ชนิดวัตถุดิบ</th>
+                        <th style="width:12%">%ความชื้น <button class="btn-del-col" onclick="removeCol('m')">✖</button></th>
+                        <th style="width:12%; background:#e8f5e9; color:#2e7d32;">%น้ำหนักแห้ง<br>(DM)</th>
+                        <th style="width:12%">%โปรตีน<br>(As-Fed) <button class="btn-del-col" onclick="removeCol('p')">✖</button></th>
+                        <th style="width:12%; background:#fff3e0; color:#e65100;">%โปรตีน<br>(สภาพแห้ง)</th>
+                        <th style="width:12%">ราคา/กก. <button class="btn-del-col" onclick="removeCol('cost')">✖</button></th>
+                        <th style="width:15%">อัตราส่วน</th>
+                        <th class="col-type">ประเภท</th>
+                        <th>จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody_nutri_var_high"></tbody>
+            </table>
+        </div>
+        <button class="btn-add" onclick="addNutriRow('tbody_nutri_var_high', true)">+ เพิ่มวัตถุดิบโปรตีนสูง</button>
+
+        <h4 style="color: #004d40; margin-bottom: 5px; margin-top: 20px;">4.2 กลุ่มวัตถุดิบโปรตีนต่ำ (แหล่งพลังงาน)</h4>
+        <div class="table-responsive">
+            <table id="table_nutri_var_low">
+                <thead>
+                    <tr>
+                        <th style="width:25%">ชนิดวัตถุดิบ</th>
+                        <th style="width:12%">%ความชื้น <button class="btn-del-col" onclick="removeCol('m')">✖</button></th>
+                        <th style="width:12%; background:#e8f5e9; color:#2e7d32;">%น้ำหนักแห้ง<br>(DM)</th>
+                        <th style="width:12%">%โปรตีน<br>(As-Fed) <button class="btn-del-col" onclick="removeCol('p')">✖</button></th>
+                        <th style="width:12%; background:#fff3e0; color:#e65100;">%โปรตีน<br>(สภาพแห้ง)</th>
+                        <th style="width:12%">ราคา/กก. <button class="btn-del-col" onclick="removeCol('cost')">✖</button></th>
+                        <th style="width:15%">อัตราส่วน</th>
+                        <th class="col-type">ประเภท</th>
+                        <th>จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody_nutri_var_low"></tbody>
+            </table>
+        </div>
+        <button class="btn-add" onclick="addNutriRow('tbody_nutri_var_low', true)">+ เพิ่มวัตถุดิบโปรตีนต่ำ</button>
+    </div>
+
+    <button class="btn-process" onclick="processFeed()">⚙️ ประมวลผลสมดุลสูตรอาหาร (Algebraic Balance)</button>
+
+    <!-- Section 5: แผงควบคุมผลลัพธ์ -->
+    <div class="section result-panel" id="sec5" style="display: none;">
+        <div class="result-header">5. แผงควบคุมผลลัพธ์ (Optimization Results & Analytics)</div>
+        
+        <div class="result-sub-header">5.1 คุณค่าทางโภชนาการเป้าหมาย (โภชนาการหลัก)</div>
+        <div class="grid-2">
+            <div class="table-responsive">
+                <table class="table-eval">
+                    <thead><tr><th>รายการที่ระบุสเปกเป้าหมาย</th><th>เป้าหมายที่ตั้ง</th><th>ที่คำนวณได้จริง</th><th>สถานะ</th></tr></thead>
+                    <tbody id="eval_left"></tbody>
+                </table>
+            </div>
+            <div class="table-responsive">
+                <table class="table-eval">
+                    <thead><tr><th>รายการที่ระบุสเปกเป้าหมาย</th><th>เป้าหมายที่ตั้ง</th><th>ที่คำนวณได้จริง</th><th>สถานะ</th></tr></thead>
+                    <tbody id="eval_right"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="wet_materials_container" style="display:none;">
+            <div class="result-sub-header" style="margin-top: 20px; color:#e65100; border-bottom:2px solid #ffb74d;">5.2 ข้อมูลการปรับฐานความชื้นวัตถุดิบเปียก (>12%) เพื่อคำนวณสมการสมดุลโปรตีน</div>
+            <div class="table-responsive">
+                <table class="table-eval" style="border: 1px solid #ffcc80;">
+                    <thead>
+                        <tr style="background-color: #fff3e0; color: #e65100;">
+                            <th>ชื่อวัตถุดิบเปียก</th>
+                            <th>ความชื้นตั้งต้น (%)</th>
+                            <th>% โปรตีนตั้งต้น (As-Fed)</th>
+                            <th>% น้ำหนักแห้ง (DM)</th>
+                            <th>% โปรตีนเมื่อปรับสู่ฐานแห้ง (10% Moisture)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="eval_wet_mats"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="sec5_2_container">
+            <div class="result-sub-header" style="margin-top: 20px;">5.3 โครงสร้างแหล่งที่มาของโปรตีน (คำนวณอัตโนมัติ)</div>
+            <div class="table-responsive">
+                <table class="table-eval">
+                    <thead><tr><th style="width:50%;">แหล่งโปรตีน</th><th style="width:50%;">สัดส่วนที่คำนวณได้จริง</th></tr></thead>
+                    <tbody id="eval_protein_source"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="result-sub-header" style="margin-top: 20px;">5.4 ปริมาณวัตถุดิบที่ต้องใช้ผสม (Formulation Recipe)</div>
+        <p style="font-size:13px; color:#e65100; margin-top:-5px;">* ปริมาณที่ต้องชั่งใช้จริง (As-Fed) สำหรับวัตถุดิบเปียก จะถูกคำนวณบวกชดเชยน้ำหนักน้ำกลับเข้าไปโดยอัตโนมัติ เพื่อให้สูตรมีปริมาณเนื้อแห้งและโปรตีนสุทธิตรงตามทฤษฎี</p>
+        <div class="table-responsive">
+            <table class="table-recipe">
+                <thead>
+                    <tr>
+                        <th>ชื่อวัตถุดิบ</th>
+                        <th>% ในสูตรอาหาร<br><span style="font-weight:normal; font-size:12px;">(จัดสรรฐานแห้ง)</span></th>
+                        <th>ปริมาณตามสัดส่วน (กก.)<br><span style="font-weight:normal; font-size:12px;">(อิงตามยอดผลิต)</span></th>
+                        <th style="background-color:#f57c00;">ปริมาณที่ต้องชั่งใช้จริง (กก.)<br><span style="font-weight:normal; font-size:12px; color:#ffe0b2;">(เทียบคืนสภาพ As-Fed)</span></th>
+                        <th>ต้นทุนต่อสูตร (บาท)</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody_final_recipe"></tbody>
+                <tfoot>
+                    <tr class="row-total">
+                        <td style="text-align:left;">น้ำหนักสูตรรวม</td>
+                        <td id="tot_percent" style="text-align:center;">0.00%</td>
+                        <td id="tot_kg1" style="text-align:center;">0.00</td>
+                        <td id="tot_kg2" style="text-align:center; background:#fff3e0; color:#e65100;">0.00</td>
+                        <td id="tot_cost_recipe" style="text-align:center;">0.00</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        
+        <div class="result-sub-header" style="margin-top: 20px;">5.5 วิเคราะห์เศรษฐศาสตร์และการเลี้ยง (Economics & FCR)</div>
+        <div class="econ-box">
+            <div class="grid-3" style="margin-bottom: 15px;">
+                <div class="form-group-col">
+                    <label>FCR คาดการณ์:</label>
+                    <input type="number" id="pred_fcr" class="save-input" value="1.5" oninput="updateEconomicsSafe()" style="padding:6px; border:1px solid #ccc; border-radius:4px; text-align:center;">
+                </div>
+                <div class="form-group-col">
+                    <label>ราคาขายปลา (บาท/กก):</label>
+                    <input type="number" id="sell_price" class="save-input" value="60" oninput="updateEconomicsSafe()" style="padding:6px; border:1px solid #ccc; border-radius:4px; text-align:center;">
+                </div>
+                <div class="form-group-col">
+                    <label>สัดส่วนต้นทุนอาหารต่อต้นทุนรวม (%):</label>
+                    <input type="number" id="cost_ratio" class="save-input" value="70" oninput="updateEconomicsSafe()" style="padding:6px; border:1px solid #ccc; border-radius:4px; text-align:center;">
+                </div>
+            </div>
+            <hr style="border: none; border-top: 1px dashed #4caf50; margin: 15px 0;">
+            <div class="grid-2">
+                <div style="text-align: left; line-height: 1.8; font-size: 15px;">
+                    - ต้นทุนค่าวัตถุดิบอาหารเฉลี่ย: <strong id="res_raw_cost" style="color:black;">0.00</strong> บาท/กก.<br>
+                    - ต้นทุนค่าดำเนินการผลิตอาหาร (10%): <strong id="res_op_cost" style="color:black;">0.00</strong> บาท/กก.<br>
+                    - ต้นทุนค่าอาหารเบ็ดเสร็จทั้งหมด: <strong id="res_total_feed_cost" style="color:#1565C0;">0.00</strong> บาท/กก.
+                </div>
+                <div style="text-align: left; line-height: 1.8; font-size: 15px;">
+                    - ต้นทุนการผลิตสัตว์น้ำรวม 100%: <span id="res_total_prod" style="color:black;">0.00</span> บาท/กก.<br>
+                    - <strong>ต้นทุนค่าอาหารต่อการผลิตเนื้อปลา 1 กก. (Feed Cost per Meat):</strong> <span id="res_feed_per_meat" style="color:#d32f2f; font-weight:bold;">0.00</span> บาท/กก.<br>
+                    - กำไรสุทธิคาดการณ์: <strong id="res_profit_loss" style="color:#2e7d32; font-size: 18px;">0.00</strong> บาท/กก.
+                </div>
+            </div>
+        </div>
+
+        <div class="result-sub-header" style="margin-top: 20px; color:#8e24aa;">🌟 5.6 สรุปคุณภาพทางกายภาพและสมดุลการผลิต (Quality Analytics)</div>
+        <div class="qa-box">
+            <div id="qa_grade_box" class="qa-grade-container" style="background-color: #9e9e9e;">
+                <div id="qa_grade_title" class="qa-title">รอการประมวลผล (Pending)</div>
+                <div id="qa_grade_score" class="qa-score">0 / 100</div>
+            </div>
+            
+            <div id="qa_feedback" class="qa-feedback" style="background-color: #f5f5f5; color: #616161; border-left-color: #9e9e9e;">
+                กรุณากดปุ่ม "ประมวลผลสมดุลสูตรอาหาร" เพื่อดูผลการประเมิน
+            </div>
+
+            <div class="qa-list" id="qa_list_container"></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // --- ระบบซ่อนและกู้คืนสเปก ---
+    function hideSpec(id) {
+        let el = document.getElementById(id);
+        if(el) {
+            el.style.display = 'none';
+        }
+        toggleTypeColumn();
+    }
+
+    function restoreSpecs() {
+        document.querySelectorAll('.spec-container').forEach(el => {
+            if(el) el.style.display = 'block'; 
+        });
+        toggleTypeColumn();
+    }
+
+    // --- แสดงผล/ซ่อน กล่องพิมพ์ชื่อสัตว์น้ำเอง ---
+    function toggleCustomSpecies() {
+        let sp = document.getElementById('target_species');
+        let customInp = document.getElementById('custom_species_group');
+        if (sp && customInp) {
+            customInp.style.display = (sp.value === 'custom') ? 'block' : 'none';
+        }
+    }
+
+    // --- อัปเดต % ความชื้นอัตโนมัติเมื่อเปลี่ยนรูปแบบอาหาร ---
+    function updateMoistureTarget() {
+        let form = document.getElementById('feed_form');
+        let mInput = document.getElementById('spec_m');
+        if (form && mInput) {
+            if (form.value === 'dry') {
+                mInput.value = 12;
+            } else {
+                mInput.value = 25;
+            }
+        }
+    }
+
+    // --- แสดง/ซ่อน คอลัมน์ "ประเภท (พืช/สัตว์)" แบบอัตโนมัติ ---
+    function toggleTypeColumn() {
+        let specRatioBox = document.getElementById('spec_box_ratio');
+        let isRatioVisible = (specRatioBox && specRatioBox.style.display !== 'none');
+        
+        let styleId = 'dynamic-type-col-style';
+        let styleEl = document.getElementById(styleId);
+        if (!styleEl) {
+            styleEl = document.createElement('style');
+            styleEl.id = styleId;
+            document.head.appendChild(styleEl);
+        }
+        if (!isRatioVisible) {
+            styleEl.innerHTML = '.col-type { display: none !important; }';
+        } else {
+            styleEl.innerHTML = '';
+        }
+    }
+
+    // --- คำนวณโปรตีนปรับสภาพแห้ง (10% Moisture = 90% DM) ---
+    function getAdjustedProtein(proteinAsFed, moisture) {
+        let p = parseFloat(proteinAsFed) || 0;
+        let m = parseFloat(moisture) || 0;
+        
+        if (m <= 12) return p;
+        
+        let dmProtein = (p / (100 - m)) * 100;
+        let adjP = dmProtein * 0.90;
+        return adjP;
+    }
+
+    // --- โหลดข้อมูลเบื้องต้นและ GPS ---
+    function initUsageCounter() {
+        let count = localStorage.getItem('feedAppUsageCount');
+        if (!count || isNaN(count)) { count = 193; } else { count = parseInt(count) + 1; }
+        localStorage.setItem('feedAppUsageCount', count);
+        let vc = document.getElementById('view_counter');
+        if(vc) vc.innerText = count;
+        
+        let email = localStorage.getItem('feedAppUserEmail');
+        let bu = document.getElementById('badge_user');
+        if(email && bu) bu.innerHTML = `👤 ผู้ใช้: ${email}`;
+        
+        let loc = localStorage.getItem('feedAppUserLoc');
+        let bl = document.getElementById('badge_location');
+        if(loc && bl) { bl.innerText = loc; }
+        else { getLocation(); }
+    }
+
+    function promptEmail() {
+        let currentEmail = localStorage.getItem('feedAppUserEmail') || "";
+        let email = prompt("กรุณาระบุอีเมลผู้ใช้งาน:", currentEmail);
+        let bu = document.getElementById('badge_user');
+        if(email !== null && email.trim() !== "") {
+            localStorage.setItem('feedAppUserEmail', email.trim());
+            if(bu) bu.innerHTML = `👤 ผู้ใช้: ${email.trim()}`;
+        }
+    }
+    
+    function getLocation() {
+        if(navigator.geolocation) {
+            let bl = document.getElementById('badge_location');
+            if(bl) bl.innerText = "📍 กำลังค้นหาตำแหน่ง...";
+            navigator.geolocation.getCurrentPosition(async (position) => {
+                let lat = position.coords.latitude;
+                let lon = position.coords.longitude;
+                try {
+                    let res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=th`);
+                    let data = await res.json();
+                    let addr = data.address;
+                    
+                    let subdistrict = addr.suburb || addr.village || addr.town || addr.quarter || addr.neighbourhood || "";
+                    let district = addr.city_district || addr.county || addr.city || "";
+                    let province = addr.state || addr.province || "";
+                    let country = addr.country || "";
+                    
+                    let locParts = [];
+                    if(subdistrict) locParts.push("ต." + subdistrict.replace('แขวง', '').replace('ตำบล', ''));
+                    if(district) locParts.push("อ." + district.replace('เขต', '').replace('อำเภอ', ''));
+                    if(province) locParts.push("จ." + province.replace('จังหวัด', ''));
+                    if(country) locParts.push(country);
+                    
+                    let locText = `📍 ${locParts.join(', ')}`.trim();
+                    if(locParts.length === 0) locText = `📍 พิกัด: ${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+                    
+                    if(bl) bl.innerText = locText;
+                    localStorage.setItem('feedAppUserLoc', locText);
+                } catch(e) {
+                    let fallbackTxt = `📍 พิกัด: ${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+                    if(bl) bl.innerText = fallbackTxt;
+                    localStorage.setItem('feedAppUserLoc', fallbackTxt);
+                }
+            }, () => {
+                if(bl) bl.innerText = "📍 ไม่ระบุตำแหน่ง (ไม่ได้เปิด GPS)";
+            });
+        }
+    }
+
+    function getTableData(tbodyId) {
+        let rows = [];
+        document.querySelectorAll(`#${tbodyId} tr`).forEach(tr => {
+            let rowData = [];
+            tr.querySelectorAll('input, select').forEach(el => {
+                if(el) rowData.push(el.value);
+            });
+            rows.push(rowData);
+        });
+        return rows;
+    }
+
+    function getFormDataObj() {
+        let data = {
+            inputs: {},
+            fixRows: getTableData('tbody_fix'),
+            nutriFixRows: getTableData('tbody_nutri_fix'),
+            varHighRows: getTableData('tbody_nutri_var_high'),
+            varLowRows: getTableData('tbody_nutri_var_low')
+        };
+        
+        document.querySelectorAll('input[type="number"], input[type="text"], select.save-input').forEach(el => {
+            if(el && el.id && el.id !== 'fileLoad') data.inputs[el.id] = el.value; 
+        });
+
+        return data;
+    }
+
+    function toggleHistory() {
+        let sec = document.getElementById('inline_history_section');
+        if(sec) {
+            if(sec.style.display === 'none' || sec.style.display === '') {
+                sec.style.display = 'block';
+                renderHistoryList();
+            } else {
+                sec.style.display = 'none';
+            }
+        }
+    }
+
+    function saveToHistoryAndDownload() {
+        let nameEl = document.getElementById('filename');
+        let name = nameEl ? nameEl.value.trim() : 'สูตรอาหาร';
+        if(!name) { alert("กรุณาตั้งชื่อไฟล์สูตรอาหารก่อนบันทึก"); return; }
+        
+        let formData = getFormDataObj();
+
+        let history = JSON.parse(localStorage.getItem('feedAppHistory') || '[]');
+        let record = { id: Date.now(), date: new Date().toLocaleString('th-TH'), name: name, data: formData };
+        history.push(record);
+        localStorage.setItem('feedAppHistory', JSON.stringify(history));
+
+        let blob = new Blob([JSON.stringify(formData, null, 2)], { type: "application/json" });
+        let url = URL.createObjectURL(blob);
+        let a = document.createElement("a");
+        a.href = url;
+        a.download = name.endsWith('.json') ? name : name + '.json';
+        document.body.appendChild(a); 
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        alert(`บันทึกไฟล์ "${name}" ลงในประวัติ และดาวน์โหลดลงเครื่องเรียบร้อยแล้วครับ`);
+        
+        let inlineSec = document.getElementById('inline_history_section');
+        if(inlineSec && inlineSec.style.display === 'block'){
+            renderHistoryList();
+        }
+    }
+
+    function renderHistoryList() {
+        let history = JSON.parse(localStorage.getItem('feedAppHistory') || '[]');
+        let listContainer = document.getElementById('history_list');
+        if(!listContainer) return;
+        
+        listContainer.innerHTML = '';
+        
+        if(history.length === 0) {
+            listContainer.innerHTML = '<div style="color:#666; text-align:center; padding: 15px;">ยังไม่มีประวัติการบันทึกข้อมูล</div>';
+            return;
+        }
+        
+        history.reverse().forEach((item) => {
+            let div = document.createElement('div');
+            div.className = 'history-item';
+            let displayName = item.name.endsWith('.json') ? item.name : item.name + '.json';
+            div.innerHTML = `
+                <div style="color: #333; font-size: 14px;">
+                    <strong>${displayName}</strong> <span style="color: #888;">(บันทึกเมื่อ: ${item.date})</span>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button onclick="loadHistoryItem(${item.id})" style="background:#2196F3; font-size:13px; padding: 6px 12px; display:flex; align-items:center; gap:5px;">📁 เรียกดูข้อมูลนี้</button>
+                    <button onclick="deleteHistoryItem(${item.id})" style="background:#ef5350; font-size:13px; padding: 6px 12px;">ลบ</button>
+                </div>
+            `;
+            listContainer.appendChild(div);
+        });
+    }
+
+    function loadHistoryItem(id) {
+        if(!confirm("ข้อมูลฟอร์มปัจจุบันจะถูกแทนที่ ต้องการโหลดข้อมูลนี้ใช่หรือไม่?")) return;
+        let history = JSON.parse(localStorage.getItem('feedAppHistory') || '[]');
+        let item = history.find(x => x.id === id);
+        if(item) {
+            applyDataToForm(item.data);
+            let nameEl = document.getElementById('filename');
+            if(nameEl) nameEl.value = item.name;
+            alert("โหลดข้อมูลสำเร็จ");
+        }
+    }
+
+    function deleteHistoryItem(id) {
+        if(!confirm("ต้องการลบประวัตินี้ใช่หรือไม่?")) return;
+        let history = JSON.parse(localStorage.getItem('feedAppHistory') || '[]');
+        history = history.filter(x => x.id !== id);
+        localStorage.setItem('feedAppHistory', JSON.stringify(history));
+        renderHistoryList();
+    }
+
+    function clearAllHistory() {
+        if(!confirm("คำเตือน: คุณต้องการลบประวัติการบันทึกทั้งหมดใช่หรือไม่? (ลบแล้วไม่สามารถกู้คืนได้)")) return;
+        localStorage.removeItem('feedAppHistory');
+        renderHistoryList();
+    }
+
+    function loadFromFileBtn() {
+        let fileInput = document.getElementById('fileLoad');
+        if(!fileInput) return;
+        let file = fileInput.files[0];
+        if(!file) { alert("กรุณากดปุ่ม 'Choose File' เพื่อเลือกไฟล์ .json ที่เก็บในเครื่องก่อนครับ"); return; }
+        
+        let reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                let data = JSON.parse(e.target.result);
+
+                if (Array.isArray(data)) {
+                    if(confirm("ไฟล์นี้คือ 'ไฟล์สำรองประวัติการบันทึก' (Backup) คุณต้องการนำเข้าข้อมูลประวัติทั้งหมดใช่หรือไม่?")) {
+                        localStorage.setItem('feedAppHistory', JSON.stringify(data));
+                        alert("นำเข้าประวัติข้อมูลสำเร็จ! กรุณาเปิดดูที่ปุ่ม 'ดูประวัติการบันทึกย้อนหลัง'");
+                        let sec = document.getElementById('inline_history_section');
+                        if(sec && sec.style.display === 'block'){
+                            renderHistoryList();
+                        }
+                    }
+                    fileInput.value = '';
+                    return;
+                }
+                
+                applyDataToForm(data);
+                alert("โหลดข้อมูลสำเร็จ! (ระบบทำการปรับให้เข้ากับเวอร์ชันใหม่โดยอัตโนมัติ)");
+
+            } catch(error) {
+                alert("ไฟล์ไม่ถูกต้อง หรือเสียหาย");
+            }
+            fileInput.value = ''; 
+        };
+        reader.readAsText(file);
+    }
+    
+    function applyDataToForm(data) {
+        if(data.inputs) {
+            for(let id in data.inputs) {
+                let el = document.getElementById(id);
+                if(el) {
+                    el.value = data.inputs[id];
+                    // ป้องกันปัญหา select box ไม่แสดงผลอัปเดต
+                    if(el.tagName === 'SELECT' && el.selectedIndex === -1) el.selectedIndex = 0;
+                }
+            }
+        }
+        
+        const loadTable = (tbodyId, rowData, addFunc, arg) => {
+            if(!rowData || !Array.isArray(rowData)) return; 
+            const tbody = document.getElementById(tbodyId);
+            if(!tbody) return;
+            tbody.innerHTML = ''; 
+            rowData.forEach((vals, index) => {
+                if(addFunc === 'addFixRow') {
+                    let rowId = 'fix_' + Date.now() + '_' + index;
+                    createSyncedRows(rowId);
+                    
+                    let tr2 = document.getElementById('t2_' + rowId);
+                    let tr3 = document.getElementById('t3_' + rowId);
+                    
+                    if (tr2 && vals.length >= 4) {
+                        let i2 = tr2.querySelectorAll('input');
+                        if(i2[0]) i2[0].value = vals[0] || '';
+                        if(i2[1]) i2[1].value = vals[1] || '';
+                        if(i2[2]) i2[2].value = vals[2] || '';
+                        
+                        if (tr3) {
+                            let i3 = tr3.querySelectorAll('input, select');
+                            if(i3[0]) i3[0].value = vals[0] || '';
+                            if(i3[3]) i3[3].value = vals[1] || ''; // prot as-fed
+                            calcNutri(i3[0]);
+                        }
+                    }
+                } else if(addFunc === 'addNutriRow') {
+                    addNutriRow(tbodyId, arg);
+                    let newRow = tbody.lastElementChild;
+                    if(!newRow) return;
+                    
+                    let name = vals[0] || '';
+                    let m = parseFloat(vals[1]) || 0;
+                    let p = 0; let cost = 0; let ratio = 1; 
+
+                    if (vals.length >= 9) { 
+                        p = parseFloat(vals[2]) || 0;
+                        cost = parseFloat(vals[8]) || 0;
+                        if (arg) ratio = parseFloat(vals[9]) || 1;
+                    } else {
+                        p = parseFloat(vals[3]) || 0;
+                        let expected_adjP = getAdjustedProtein(p, m);
+                        let v4 = parseFloat(vals[4]) || 0;
+                        let v5 = parseFloat(vals[5]) || 0;
+
+                        if (Math.abs(v4 - expected_adjP) < 0.1) {
+                            cost = v5;
+                        } else if (Math.abs(v5 - expected_adjP) < 0.1) {
+                            cost = v4;
+                        } else {
+                            cost = v5;
+                        }
+                        
+                        if (arg) ratio = parseFloat(vals[6]) || 1;
+                    }
+
+                    let iName = newRow.querySelector('.ing-name'); if(iName) iName.value = name;
+                    let iM = newRow.querySelector('.nut-m'); if(iM) iM.value = m;
+                    let iP = newRow.querySelector('.nut-p'); if(iP) iP.value = p;
+                    let iCost = newRow.querySelector('.nut-cost'); if(iCost) iCost.value = cost;
+                    
+                    if(arg) {
+                        let ratInp = newRow.querySelector('.var-ratio');
+                        if (ratInp) ratInp.value = ratio;
+                    }
+
+                    calcNutri(newRow.querySelector('.ing-name'));
+                }
+            });
+        };
+
+        // Table Recovery
+        let tFix = data.fixRows || data.table_fix || data.table1;
+        let tNutriFix = data.nutriFixRows || data.table_nutri_fix || data.table2;
+        let tVarHigh = data.varHighRows || data.table_nutri_var_high || data.table3;
+        let tVarLow = data.varLowRows || data.table_nutri_var_low || data.table4;
+
+        if (!tFix && !tNutriFix && !tVarHigh) {
+            let arrays = [];
+            for (let key in data) {
+                if (Array.isArray(data[key]) && key !== 'specs' && key !== 'inputs') {
+                    if (data[key].length > 0 && Array.isArray(data[key][0])) {
+                        arrays.push(data[key]);
+                    }
+                }
+            }
+            if (arrays.length >= 4) {
+                tFix = arrays[0]; tNutriFix = arrays[1]; tVarHigh = arrays[2]; tVarLow = arrays[3];
+            }
+        }
+
+        if (tFix) {
+            let tbFix = document.getElementById('tbody_fix');
+            let tbNutriFix = document.getElementById('tbody_nutri_fix');
+            if(tbFix) tbFix.innerHTML = '';
+            if(tbNutriFix) tbNutriFix.innerHTML = '';
+            
+            loadTable('tbody_fix', tFix, 'addFixRow');
+            
+            if (tNutriFix) {
+                let tr3s = document.querySelectorAll('#tbody_nutri_fix tr');
+                tNutriFix.forEach((vals, index) => {
+                    if (tr3s[index]) {
+                        let m = parseFloat(vals[1]) || 0; 
+                        let p = 0; let cost = 0;
+
+                        if (vals.length >= 9) { 
+                            p = parseFloat(vals[2]) || 0;
+                            cost = parseFloat(vals[8]) || 0; 
+                        } else { 
+                            p = parseFloat(vals[3]) || 0;
+                            let expected_adjP = getAdjustedProtein(p, m);
+                            let v4 = parseFloat(vals[4]) || 0;
+                            let v5 = parseFloat(vals[5]) || 0;
+
+                            if (Math.abs(v4 - expected_adjP) < 0.1) {
+                                cost = v5;
+                            } else if (Math.abs(v5 - expected_adjP) < 0.1) {
+                                cost = v4;
+                            } else {
+                                cost = v5;
+                            }
+                        }
+                        
+                        let im = tr3s[index].querySelector('.nut-m'); if(im) im.value = m;
+                        let icost = tr3s[index].querySelector('.nut-cost'); if(icost) icost.value = cost;
+                        let iname = tr3s[index].querySelector('.ing-name');
+                        if(iname) calcNutri(iname);
+                    }
+                });
+            }
+        }
+        
+        if (tVarHigh) loadTable('tbody_nutri_var_high', tVarHigh, 'addNutriRow', true);
+        if (tVarLow) loadTable('tbody_nutri_var_low', tVarLow, 'addNutriRow', true);
+
+        document.querySelectorAll('.ing-name').forEach(inp => calcNutri(inp));
+        updateFixTotals();
+        toggleTypeColumn();
+        toggleCustomSpecies();
+    }
+
+    function clearForm() {
+        if(confirm("ยืนยันการล้างข้อมูลบนฟอร์มทั้งหมด?")) {
+            document.querySelectorAll('input[type="number"]:not([readonly])').forEach(el => el.value = '');
+            document.querySelectorAll('input[type="text"]:not([readonly])').forEach(el => { if(el.id !== 'filename' && el.id !== 'custom_species_name') el.value = ''; });
+            let sec5 = document.getElementById('sec5'); if(sec5) sec5.style.display = 'none';
+            
+            let pInput = document.getElementById('spec_p'); if(pInput) pInput.value = 32;
+            let mInput = document.getElementById('spec_m'); if(mInput) mInput.value = 12;
+            let costInput = document.getElementById('spec_cost'); if(costInput) costInput.value = 20;
+            let amtInput = document.getElementById('spec_amount'); if(amtInput) amtInput.value = 100;
+            let targetSp = document.getElementById('target_species'); if(targetSp) targetSp.value = "tilapia";
+            let formSp = document.getElementById('feed_form'); if(formSp) formSp.value = "dry";
+            let ratP = document.getElementById('spec_ratio_p'); if(ratP) ratP.value = 1;
+            let ratA = document.getElementById('spec_ratio_a'); if(ratA) ratA.value = 1;
+            
+            let tbf = document.getElementById('tbody_fix'); if(tbf) tbf.innerHTML = '';
+            let tbn = document.getElementById('tbody_nutri_fix'); if(tbn) tbn.innerHTML = '';
+            let tvh = document.getElementById('tbody_nutri_var_high'); if(tvh) tvh.innerHTML = '';
+            let tvl = document.getElementById('tbody_nutri_var_low'); if(tvl) tvl.innerHTML = '';
+            
+            addFixRow(); addFixRow();
+            addNutriRow('tbody_nutri_var_high', true); addNutriRow('tbody_nutri_var_high', true);
+            addNutriRow('tbody_nutri_var_low', true); addNutriRow('tbody_nutri_var_low', true);
+
+            updateFixTotals();
+            toggleTypeColumn();
+            toggleCustomSpecies();
+
+            let qab = document.getElementById('qa_grade_box'); if(qab) qab.style.backgroundColor = '#9e9e9e';
+            let qat = document.getElementById('qa_grade_title'); if(qat) qat.innerText = 'รอการประมวลผล (Pending)';
+            let qas = document.getElementById('qa_grade_score'); if(qas) qas.innerText = '0 / 100';
+            
+            let feedbackElem = document.getElementById('qa_feedback');
+            if (feedbackElem) {
+                feedbackElem.innerHTML = 'กรุณากดปุ่ม "ประมวลผลสมดุลสูตรอาหาร" เพื่อดูผลการประเมิน';
+                feedbackElem.style.color = '#616161';
+                feedbackElem.style.backgroundColor = '#f5f5f5';
+                feedbackElem.style.borderLeftColor = '#9e9e9e';
+            }
+            
+            let qal = document.getElementById('qa_list_container'); if(qal) qal.innerHTML = '';
+            let wet = document.getElementById('wet_materials_container'); if(wet) wet.style.display = 'none';
+            let s52 = document.getElementById('sec5_2_container'); if(s52) s52.style.display = 'none';
+        }
+    }
+
+    function exitProgram() {
+        if(confirm("คุณต้องการออกจากโปรแกรมใช่หรือไม่?")) {
+            let mApp = document.getElementById('main_app'); if(mApp) mApp.style.display = 'none';
+            let eSc = document.getElementById('exit_screen'); if(eSc) eSc.style.display = 'flex';
+        }
+    }
+
+    // --- ระบบ Keyboard Navigation ---
+    document.addEventListener('keydown', function(e) {
+        const keys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'];
+        if (!keys.includes(e.key)) return;
+        
+        const input = e.target;
+        const isTable = input.closest('table');
+        
+        if (input.tagName !== 'INPUT' && input.tagName !== 'SELECT') return;
+        if (!isTable) return;
+        
+        // ให้เลื่อน cursor ภายในข้อความตามปกติ
+        if (input.type === 'text' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+
+        e.preventDefault();
+
+        let container = input.closest('tbody');
+        if (!container) return;
+
+        const allVisibleInputs = Array.from(container.querySelectorAll('input:not([readonly]), select')).filter(el => el.offsetParent !== null && el.type !== 'hidden');
+        const currentIndex = allVisibleInputs.indexOf(input);
+        if (currentIndex === -1) return;
+
+        let nextInput = null;
+
+        const tr = input.closest('tr');
+        if(!tr) return;
+        
+        const rowInputs = Array.from(tr.querySelectorAll('input:not([readonly]), select')).filter(el => el.offsetParent !== null && el.type !== 'hidden');
+        const colIndex = rowInputs.indexOf(input);
+        const trIndex = Array.from(container.children).indexOf(tr);
+
+        if (e.key === 'ArrowUp') {
+            if (trIndex > 0) {
+                let prevRow = container.children[trIndex - 1];
+                if(prevRow) {
+                    let prevRowInputs = Array.from(prevRow.querySelectorAll('input:not([readonly]), select')).filter(el => el.offsetParent !== null && el.type !== 'hidden');
+                    if (prevRowInputs[colIndex]) nextInput = prevRowInputs[colIndex];
+                }
+            }
+        } else if (e.key === 'ArrowDown') {
+            if (trIndex < container.children.length - 1) {
+                let nextRow = container.children[trIndex + 1];
+                if(nextRow) {
+                    let nextRowInputs = Array.from(nextRow.querySelectorAll('input:not([readonly]), select')).filter(el => el.offsetParent !== null && el.type !== 'hidden');
+                    if (nextRowInputs[colIndex]) nextInput = nextRowInputs[colIndex];
+                }
+            }
+        } else if (e.key === 'ArrowLeft') {
+            if (currentIndex > 0) nextInput = allVisibleInputs[currentIndex - 1];
+        } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
+            if (currentIndex < allVisibleInputs.length - 1) nextInput = allVisibleInputs[currentIndex + 1];
+        }
+
+        if (nextInput) {
+            nextInput.focus();
+            if (nextInput.tagName === 'INPUT') nextInput.select();
+        }
+    });
+
+    window.onload = function() {
+        initUsageCounter();
+        addFixRow(); addFixRow();
+        addNutriRow('tbody_nutri_var_high', true); addNutriRow('tbody_nutri_var_high', true);
+        addNutriRow('tbody_nutri_var_low', true); addNutriRow('tbody_nutri_var_low', true);
+        toggleTypeColumn();
+        toggleCustomSpecies();
+    };
+
+    // --- การสร้างตาราง 2 และ 3 เชื่อมโยงกันอย่างสมบูรณ์แบบ (Synched Rows) ---
+    function addFixRow() {
+        let rowId = 'fix_' + Date.now() + '_' + Math.floor(Math.random()*1000);
+        createSyncedRows(rowId);
+    }
+
+    function createSyncedRows(rowId) {
+        const tbody2 = document.getElementById('tbody_fix');
+        if(!tbody2) return;
+        const tr2 = document.createElement('tr');
+        tr2.id = 't2_' + rowId;
+        tr2.innerHTML = `
+            <td><input type="text" class="fix-name" placeholder="ชื่อวัตถุดิบ" oninput="syncInput('${rowId}', 'name', this.value)"></td>
+            <td class="col-p"><input type="number" class="fix-base-prot" oninput="syncInput('${rowId}', 'p', this.value); recalcRow(this);" style="background:#fff3e0; color:#e65100; font-weight:bold;"></td>
+            <td><input type="number" class="fix-amt highlight-input" placeholder="0.00" oninput="recalcRow(this)"></td>
+            <td class="col-p"><input type="number" class="fix-yield highlight-input" placeholder="0.00" readonly style="background:#eee;"></td>
+            <td><button class="btn-remove" onclick="removeSyncRow('${rowId}')">ลบ</button></td>
+        `;
+        tbody2.appendChild(tr2);
+
+        const tbody3 = document.getElementById('tbody_nutri_fix');
+        if(!tbody3) return;
+        const tr3 = document.createElement('tr');
+        tr3.id = 't3_' + rowId;
+        tr3.innerHTML = `
+            <td><input type="text" class="ing-name" placeholder="อ้างอิงจากตาราง 2" oninput="syncInput('${rowId}', 'name', this.value)"></td>
+            <td class="col-m"><input type="number" class="nut-m" oninput="calcNutri(this)"></td>
+            <td class="col-dm"><input type="number" class="nut-dm" readonly style="background:#e8f5e9; color:#2e7d32; font-weight:bold;"></td>
+            <td class="col-p"><input type="number" class="nut-p" oninput="syncInput('${rowId}', 'p', this.value); calcNutri(this);"></td>
+            <td class="col-adj-p"><input type="number" class="nut-adj-p" readonly style="background:#fff3e0; color:#e65100; font-weight:bold;"></td>
+            <td class="col-cost"><input type="number" class="nut-cost"></td>
+            <td class="col-type">
+                <select class="nut-type" style="width:100%; padding:4px; border:1px solid #aaa; border-radius:4px; font-family:inherit;">
+                    <option value="plant">พืช</option>
+                    <option value="animal">สัตว์</option>
+                    <option value="other">อื่นๆ</option>
+                </select>
+            </td>
+        `;
+        tbody3.appendChild(tr3);
+        toggleTypeColumn();
+    }
+
+    function removeSyncRow(rowId) {
+        let tr2 = document.getElementById('t2_' + rowId);
+        if(tr2) tr2.remove();
+        let tr3 = document.getElementById('t3_' + rowId);
+        if(tr3) tr3.remove();
+        updateFixTotals();
+    }
+
+    function syncInput(rowId, field, val) {
+        if(field === 'name') {
+            let n2 = document.querySelector('#t2_' + rowId + ' .fix-name');
+            let n3 = document.querySelector('#t3_' + rowId + ' .ing-name');
+            if(n2 && n2.value !== val) n2.value = val;
+            if(n3 && n3.value !== val) { n3.value = val; calcNutri(n3); }
+        } else if(field === 'p') {
+            let p2 = document.querySelector('#t2_' + rowId + ' .fix-base-prot');
+            let p3 = document.querySelector('#t3_' + rowId + ' .nut-p');
+            if(p3 && p3.value !== val) { p3.value = val; calcNutri(p3); }
+        }
+    }
+
+    function recalcRow(inputElem) {
+        if(!inputElem) return;
+        let tr2 = inputElem.closest('tr');
+        if (!tr2) return;
+        
+        let rowId = tr2.id.replace('t2_', '');
+        let tr3 = document.getElementById('t3_' + rowId);
+        
+        let amt = parseFloat(tr2.querySelector('.fix-amt')?.value) || 0;
+        let yieldInput = tr2.querySelector('.fix-yield');
+
+        // ดึงโปรตีนที่ปรับฐานแห้งแล้วจากตาราง 3 มาคำนวณ Yield ในตาราง 2
+        let adjP = 0;
+        if (tr3) {
+            adjP = parseFloat(tr3.querySelector('.nut-adj-p')?.value) || 0;
+        } else {
+            adjP = parseFloat(tr2.querySelector('.fix-base-prot')?.value) || 0;
+        }
+
+        if (amt > 0) {
+            if(yieldInput) yieldInput.value = ((amt * adjP) / 100).toFixed(2);
+        } else {
+            if(yieldInput) yieldInput.value = "0.00";
+        }
+        updateFixTotals();
+    }
+
+    function updateFixTotals() {
+        let sumAmt = 0; let sumProtYield = 0;
+        document.querySelectorAll('#tbody_fix tr').forEach(tr => {
+            sumAmt += parseFloat(tr.querySelector('.fix-amt')?.value) || 0;
+            sumProtYield += parseFloat(tr.querySelector('.fix-yield')?.value) || 0;
+        });
+        
+        let elAmt = document.getElementById('sum_fix_amount');
+        if(elAmt) elAmt.innerText = sumAmt.toFixed(2);
+        
+        let elProt = document.getElementById('sum_fix_protein');
+        if(elProt) elProt.innerText = sumProtYield.toFixed(2);
+        
+        let pRow = document.getElementById('spec_box_p');
+        let specPInput = document.getElementById('spec_p');
+        let targetProt = (pRow && pRow.style.display !== 'none' && specPInput) ? (parseFloat(specPInput.value) || 0) : 0;
+        
+        let rAmt = document.getElementById('remain_amount');
+        if(rAmt) rAmt.innerText = (100 - sumAmt).toFixed(2);
+        
+        let rProt = document.getElementById('remain_protein');
+        if(rProt) rProt.innerText = (targetProt - sumProtYield).toFixed(2);
+    }
+    
+    let specP_Input = document.getElementById('spec_p');
+    if(specP_Input) {
+        specP_Input.oninput = updateFixTotals;
+    }
+
+    // --- สำหรับตาราง 4 (ไม่ได้ซิงค์กับใคร) ---
+    function addNutriRow(tableId, hasRatio) {
+        const tbody = document.getElementById(tableId);
+        if(!tbody) return;
+        
+        const tr = document.createElement('tr');
+        
+        // บังคับให้ค่า Default อัตราส่วน = 1 ทันที เพื่อป้องกันระบบคัดปลาสดทิ้งกรณีผู้ใช้ลืมกรอก
+        let ratioHtml = hasRatio ? `<td><input type="number" class="var-ratio highlight-input" oninput="calcNutri(this)" value="1" style="font-weight:bold; color:#1565C0;"></td>` : '';
+        
+        tr.innerHTML = `
+            <td><input type="text" class="ing-name" placeholder="ชื่อวัตถุดิบ" oninput="calcNutri(this)"></td>
+            <td class="col-m"><input type="number" class="nut-m" oninput="calcNutri(this)"></td>
+            <td class="col-dm"><input type="number" class="nut-dm" readonly style="background:#e8f5e9; color:#2e7d32; font-weight:bold;"></td>
+            <td class="col-p"><input type="number" class="nut-p" oninput="calcNutri(this)"></td>
+            <td class="col-adj-p"><input type="number" class="nut-adj-p" readonly style="background:#fff3e0; color:#e65100; font-weight:bold;"></td>
+            <td class="col-cost"><input type="number" class="nut-cost"></td>
+            ${ratioHtml}
+            <td class="col-type">
+                <select class="nut-type" style="width:100%; padding:4px; border:1px solid #aaa; border-radius:4px; font-family:inherit;">
+                    <option value="plant">พืช</option>
+                    <option value="animal">สัตว์</option>
+                    <option value="other">อื่นๆ</option>
+                </select>
+            </td>
+            <td><button class="btn-remove" onclick="this.closest('tr').remove()">ลบ</button></td>
+        `;
+        tbody.appendChild(tr);
+        toggleTypeColumn();
+    }
+
+    function calcNutri(input) {
+        if(!input) return;
+        let tr = input.closest('tr');
+        if(!tr) return;
+        
+        let m = parseFloat(tr.querySelector('.nut-m')?.value) || 0; 
+        let p = parseFloat(tr.querySelector('.nut-p')?.value) || 0;
+        let name = tr.querySelector('.ing-name')?.value || '';
+        
+        let dm = 100 - m;
+        if(dm < 0) dm = 0;
+        let dmInput = tr.querySelector('.nut-dm');
+        if(dmInput) dmInput.value = dm.toFixed(2);
+
+        // คำนวณ Adjusted Protein (ปรับเป็น 10% Moisture หากเดิม >12)
+        let adjP = getAdjustedProtein(p, m);
+        let adjPInput = tr.querySelector('.nut-adj-p');
+        if (adjPInput) {
+            adjPInput.value = adjP.toFixed(2);
+        }
+        
+        // หากเป็นการแก้ไขในตารางที่ 3 ให้ส่งคำสั่งไปอัปเดตการคำนวณ Yield ในตาราง 2 อัตโนมัติ
+        if (tr.closest('tbody') && tr.closest('tbody').id === 'tbody_nutri_fix') {
+            let rowId = tr.id.replace('t3_', '');
+            let tr2 = document.getElementById('t2_' + rowId);
+            if (tr2) {
+                let p2 = tr2.querySelector('.fix-base-prot');
+                if (p2) {
+                    p2.value = adjP.toFixed(2);
+                    recalcRow(p2); 
+                }
+            }
+        }
+        
+        let typeSelect = tr.querySelector('.nut-type');
+        if (typeSelect) {
+            if (name.includes('ปลา') || name.includes('หมึก') || name.includes('กุ้ง') || name.includes('ไก่') || name.includes('เนื้อ') || name.includes('เลือด')) {
+                typeSelect.value = 'animal';
+            } else if (name.includes('รำ') || name.includes('กาก') || name.includes('ข้าว') || name.includes('แป้ง') || name.includes('ถั่ว')) {
+                typeSelect.value = 'plant';
+            }
+        }
+    }
+
+    let globalCostPerKg = 0;
+    
+    // --- ประมวลผลและสร้างตารางผลลัพธ์ (Try-Catch Safety Net) ---
+    function processFeed() {
+        try {
+            let sec5 = document.getElementById('sec5');
+            if(sec5) {
+                sec5.style.display = 'block';
+                sec5.scrollIntoView({ behavior: 'smooth' });
+            }
+            
+            let amtInp = document.getElementById('spec_amount');
+            let targetProdKg = (amtInp && !isNaN(parseFloat(amtInp.value))) ? parseFloat(amtInp.value) : 100;
+            
+            let specP_box = document.getElementById('spec_box_p');
+            let isSpecP_Active = (specP_box && specP_box.style.display !== 'none');
+            let pInp = document.getElementById('spec_p');
+            let targetP_Spec = (isSpecP_Active && pInp) ? (parseFloat(pInp.value) || 0) : 0;
+            
+            let specCost_box = document.getElementById('spec_box_cost');
+            let isSpecCost_Active = (specCost_box && specCost_box.style.display !== 'none');
+            let costInp = document.getElementById('spec_cost');
+            let targetCost_Spec = (isSpecCost_Active && costInp) ? (parseFloat(costInp.value) || 0) : 0;
+
+            let specRatio_box = document.getElementById('spec_box_ratio');
+            let isSpecRatio_Active = (specRatio_box && specRatio_box.style.display !== 'none');
+            let rP_Inp = document.getElementById('spec_ratio_p');
+            let rA_Inp = document.getElementById('spec_ratio_a');
+            let ratioP_Spec = (isSpecRatio_Active && rP_Inp) ? (parseFloat(rP_Inp.value) || 1) : 0;
+            let ratioA_Spec = (isSpecRatio_Active && rA_Inp) ? (parseFloat(rA_Inp.value) || 1) : 0;
+
+            let specM_box = document.getElementById('spec_box_m');
+            let isSpecM_Active = (specM_box && specM_box.style.display !== 'none');
+            let mInp = document.getElementById('spec_m');
+            let specM = (isSpecM_Active && mInp) ? (parseFloat(mInp.value) || 12) : 12;
+
+            if (isSpecP_Active && targetP_Spec <= 0) {
+                alert("⚠️ กรุณากำหนดเป้าหมาย %โปรตีนในอาหาร เพื่อให้ระบบสามารถคำนวณสมดุลวัตถุดิบ (Pearson Square) ได้อย่างถูกต้องครับ");
+                return;
+            }
+
+            let finalRecipe = [];
+            let wetMaterials = []; 
+
+            // 1. ดึงข้อมูลตารางที่ 2 และ 3
+            let fixAmtRows = document.querySelectorAll('#tbody_fix tr');
+            let sumFixAmt = 0;
+            let sumFixAdjP_Yield = 0;
+
+            fixAmtRows.forEach(tr2 => {
+                let rowId = tr2.id.replace('t2_', '');
+                let tr3 = document.getElementById('t3_' + rowId);
+                
+                let amt = parseFloat(tr2.querySelector('.fix-amt')?.value) || 0;
+                let name = (tr2.querySelector('.fix-name')?.value || (tr3 ? tr3.querySelector('.ing-name')?.value : '') || '').trim();
+                
+                // ถือว่าถ้าพิมพ์ชื่อ จะดึงมาแสดง 5.3 แม้ไม่ได้กรอกเปอร์เซ็นต์ (โชว์เป็น 0%) เพื่อไม่ให้ปลาสดหายไป
+                if(name !== '' && tr3) {
+                    let m = parseFloat(tr3.querySelector('.nut-m')?.value) || 0;
+                    let p = parseFloat(tr3.querySelector('.nut-p')?.value) || 0;
+                    let adjP = getAdjustedProtein(p, m);
+
+                    let ing = {
+                        name: name,
+                        amt: amt, m: m, p: p, adjP: adjP,
+                        cost: parseFloat(tr3.querySelector('.nut-cost')?.value) || 0,
+                        type: tr3.querySelector('.nut-type')?.value || 'other', isFix: true
+                    };
+
+                    sumFixAmt += amt;
+                    sumFixAdjP_Yield += (amt * adjP) / 100;
+
+                    if (m > 12) {
+                        wetMaterials.push({ name: ing.name, origM: m, origP: p, dm: 100-m, newP: adjP });
+                    }
+                    finalRecipe.push(ing);
+                }
+            });
+
+            if (sumFixAmt > 100) {
+                alert("⚠️ ผลรวมเปอร์เซ็นต์ในตาราง Fix เกิน 100% กรุณาตรวจสอบข้อมูลใหม่ครับ");
+                return;
+            }
+
+            let remainAmt = 100 - sumFixAmt;
+            let remainP = targetP_Spec - sumFixAdjP_Yield; 
+            
+            let varHigh = [];
+            let varLow = [];
+            let highRatioSum = 0;
+            let lowRatioSum = 0;
+
+            // ดึงตาราง 4.1
+            document.querySelectorAll('#tbody_nutri_var_high tr').forEach(tr => {
+                let name = (tr.querySelector('.ing-name')?.value || '').trim();
+                if(name !== '') {
+                    let ratio = parseFloat(tr.querySelector('.var-ratio')?.value);
+                    if (isNaN(ratio) || ratio <= 0) ratio = 1; // Default back to 1
+                    
+                    let m = parseFloat(tr.querySelector('.nut-m')?.value) || 0;
+                    let p = parseFloat(tr.querySelector('.nut-p')?.value) || 0;
+                    let adjP = getAdjustedProtein(p, m);
+                    
+                    let ing = {
+                        name: name, ratio: ratio,
+                        m: m, p: p, adjP: adjP,
+                        cost: parseFloat(tr.querySelector('.nut-cost')?.value) || 0,
+                        type: tr.querySelector('.nut-type')?.value || 'other', isFix: false
+                    };
+                    highRatioSum += ratio;
+                    if (m > 12) wetMaterials.push({ name: ing.name, origM: m, origP: p, dm: 100-m, newP: adjP });
+                    varHigh.push(ing);
+                }
+            });
+
+            // ดึงตาราง 4.2
+            document.querySelectorAll('#tbody_nutri_var_low tr').forEach(tr => {
+                let name = (tr.querySelector('.ing-name')?.value || '').trim();
+                if(name !== '') {
+                    let ratio = parseFloat(tr.querySelector('.var-ratio')?.value);
+                    if (isNaN(ratio) || ratio <= 0) ratio = 1; 
+                    
+                    let m = parseFloat(tr.querySelector('.nut-m')?.value) || 0;
+                    let p = parseFloat(tr.querySelector('.nut-p')?.value) || 0;
+                    let adjP = getAdjustedProtein(p, m);
+                    
+                    let ing = {
+                        name: name, ratio: ratio,
+                        m: m, p: p, adjP: adjP,
+                        cost: parseFloat(tr.querySelector('.nut-cost')?.value) || 0,
+                        type: tr.querySelector('.nut-type')?.value || 'other', isFix: false
+                    };
+                    lowRatioSum += ratio;
+                    if (m > 12) wetMaterials.push({ name: ing.name, origM: m, origP: p, dm: 100-m, newP: adjP });
+                    varLow.push(ing);
+                }
+            });
+
+            // Pearson Square (ใช้โปรตีนฐานแห้ง AdjP ในการคำนวณสัดส่วน)
+            let highAvgP = 0, lowAvgP = 0;
+            if (highRatioSum > 0) {
+                varHigh.forEach(ing => { highAvgP += ing.adjP * (ing.ratio / highRatioSum); });
+            }
+            if (lowRatioSum > 0) {
+                varLow.forEach(ing => { lowAvgP += ing.adjP * (ing.ratio / lowRatioSum); });
+            }
+
+            let highAmt = 0, lowAmt = 0;
+            if (remainAmt > 0 && highRatioSum > 0 && lowRatioSum > 0) {
+                let targetP_rem = (remainP / remainAmt) * 100;
+                if (highAvgP !== lowAvgP) {
+                    let partsHigh = targetP_rem - lowAvgP;
+                    let partsLow = highAvgP - targetP_rem;
+                    let totalParts = partsHigh + partsLow;
+                    
+                    if (totalParts !== 0 && partsHigh >= 0 && partsLow >= 0) {
+                        highAmt = remainAmt * (partsHigh / totalParts);
+                        lowAmt = remainAmt * (partsLow / totalParts);
+                    } else {
+                        // ป้องกันค่าติดลบ ให้หารแบ่งครึ่ง
+                        highAmt = remainAmt / 2;
+                        lowAmt = remainAmt / 2;
+                    }
+                } else {
+                    highAmt = remainAmt / 2;
+                    lowAmt = remainAmt / 2;
+                }
+            } else if (remainAmt > 0) {
+                if (highRatioSum > 0) highAmt = remainAmt;
+                if (lowRatioSum > 0) lowAmt = remainAmt;
+            }
+
+            varHigh.forEach(ing => { ing.amt = (ing.ratio / highRatioSum) * highAmt; finalRecipe.push(ing); });
+            varLow.forEach(ing => { ing.amt = (ing.ratio / lowRatioSum) * lowAmt; finalRecipe.push(ing); });
+
+            // ตารางวัตถุดิบเปียก 5.2
+            let wetCont = document.getElementById('wet_materials_container');
+            let wetBody = document.getElementById('eval_wet_mats');
+            if (wetMaterials.length > 0) {
+                if(wetCont) wetCont.style.display = 'block';
+                let wetHtml = '';
+                wetMaterials.forEach(mat => {
+                    wetHtml += `<tr>
+                        <td style="text-align:left;">${mat.name}</td>
+                        <td>${mat.origM.toFixed(2)}%</td>
+                        <td>${mat.origP.toFixed(2)}%</td>
+                        <td>${mat.dm.toFixed(2)}%</td>
+                        <td style="font-weight:bold; color:#e65100;">${mat.newP.toFixed(2)}%</td>
+                    </tr>`;
+                });
+                if(wetBody) wetBody.innerHTML = wetHtml;
+            } else {
+                if(wetCont) wetCont.style.display = 'none';
+            }
+
+            // รวบรวมผลลัพธ์ทั้งหมด
+            let totP=0, totM_num=0, totCostPerKg=0;
+            let tableRecipeHtml = '';
+            let sumPct=0, sumKg1=0, sumKg2=0, sumCostFormula=0;
+            let totPlantProt = 0, totAnimalProt = 0, totOtherProt = 0;
+
+            finalRecipe.forEach(ing => {
+                let ratioInFeed = ing.amt / 100;
+                let protYield = ratioInFeed * ing.adjP; 
+                
+                totP += protYield; 
+
+                if (ing.type === 'plant') totPlantProt += protYield;
+                else if (ing.type === 'animal') totAnimalProt += protYield;
+                else totOtherProt += protYield;
+
+                // ฐานแห้ง (Dry-equivalent weight)
+                let weightKg = ratioInFeed * targetProdKg; 
+                
+                // ปรับน้ำหนักที่ต้องชั่งจริง (As-Fed) ให้ชดเชยน้ำ สำหรับปลาสดหรือวัตถุดิบที่เปียก > 12%
+                let weightAsFed = weightKg;
+                let asFedNote = "";
+                if (ing.m > 12 && weightKg > 0) {
+                    weightAsFed = (weightKg * 90) / (100 - ing.m);
+                    asFedNote = `<br><span style="font-size:11px; color:#e65100;">(ชดเชยน้ำ +${(weightAsFed - weightKg).toFixed(2)} กก.)</span>`;
+                }
+                
+                // ใช้ As-fed คำนวณความชื้นรวมที่แท้จริง
+                totM_num += weightAsFed * (ing.m / 100);
+                
+                // คิดต้นทุนจากน้ำหนักเปียกที่ต้องควักเงินซื้อจริงๆ
+                let costForThisWeight = weightAsFed * ing.cost;
+                
+                sumPct += ing.amt; sumKg1 += weightKg; sumKg2 += weightAsFed; sumCostFormula += costForThisWeight;
+
+                tableRecipeHtml += `<tr>
+                    <td style="text-align:left;">${ing.name}</td>
+                    <td>${ing.amt.toFixed(2)}%</td>
+                    <td>${weightKg.toFixed(2)}</td>
+                    <td style="${ing.m > 12 ? 'background-color:#fff3e0; font-weight:bold;' : ''}">${weightAsFed.toFixed(2)}${asFedNote}</td>
+                    <td>${costForThisWeight.toFixed(2)}</td>
+                </tr>`;
+            });
+
+            // ความชื้นเฉลี่ยรวมสูตร (จาก As-fed)
+            let totM = (sumKg2 > 0) ? (totM_num / sumKg2) * 100 : 0;
+            
+            // ต้นทุนสูตรคิดเฉลี่ยต่อการผลิต (Cost per Target Kg)
+            globalCostPerKg = (targetProdKg > 0) ? (sumCostFormula / targetProdKg) : 0; 
+
+            let tBodyFin = document.getElementById('tbody_final_recipe'); if(tBodyFin) tBodyFin.innerHTML = tableRecipeHtml;
+            let elPct = document.getElementById('tot_percent'); if(elPct) elPct.innerText = sumPct.toFixed(2) + "%";
+            let elKg1 = document.getElementById('tot_kg1'); if(elKg1) elKg1.innerText = sumKg1.toFixed(2);
+            let elKg2 = document.getElementById('tot_kg2'); if(elKg2) elKg2.innerText = sumKg2.toFixed(2);
+            let elCostR = document.getElementById('tot_cost_recipe'); if(elCostR) elCostR.innerText = sumCostFormula.toFixed(2);
+
+            // --- 5.1 ตารางประเมินผลหลัก ---
+            let evalHtmlLeft = '';
+            let evalHtmlRight = '';
+            let rowCount = 0;
+            let deductCount = 0;
+
+            if (isSpecP_Active) {
+                let isPass = (totP >= targetP_Spec);
+                let status = isPass ? '<span class="status-pass">✓ ผ่าน</span>' : '<span class="status-fail">X ไม่ผ่าน</span>';
+                if(!isPass) deductCount += 2;
+                evalHtmlLeft += `<tr><td style="text-align:left;">โปรตีนดิบ (CP % ฐานแห้ง)</td><td>≥ ${targetP_Spec.toFixed(2)}</td><td style="font-weight:bold;">${totP.toFixed(2)}%</td><td>${status}</td></tr>`;
+                rowCount++;
+            }
+
+            if (isSpecM_Active) {
+                let isPass = (totM <= specM);
+                let status = isPass ? '<span class="status-pass">✓ ผ่าน</span>' : '<span class="status-fail">X ไม่ผ่าน</span>';
+                if(!isPass) deductCount++;
+                
+                let targetTable = (rowCount % 2 === 0) ? 'evalHtmlLeft' : 'evalHtmlRight';
+                let html = `<tr><td style="text-align:left;">ความชื้นรวมสูตร (%)</td><td>≤ ${specM.toFixed(2)}</td><td>${totM.toFixed(2)}%</td><td>${status}</td></tr>`;
+                if(targetTable === 'evalHtmlLeft') evalHtmlLeft += html; else evalHtmlRight += html;
+                rowCount++;
+            }
+
+            if (isSpecCost_Active) {
+                let isPass = (globalCostPerKg <= targetCost_Spec);
+                let status = isPass ? '<span class="status-pass">✓ ผ่าน</span>' : '<span class="status-fail">X ไม่ผ่าน</span>';
+                if(!isPass) deductCount++;
+                
+                let targetTable = (rowCount % 2 === 0) ? 'evalHtmlLeft' : 'evalHtmlRight';
+                let html = `<tr style="background:#fff9c4;"><td style="text-align:left; font-weight:bold;">ต้นทุนวัตถุดิบเฉลี่ย (บ./กก.)</td><td style="font-weight:bold;">≤ ${targetCost_Spec.toFixed(2)}</td><td style="font-weight:bold;">${globalCostPerKg.toFixed(2)}</td><td>${status}</td></tr>`;
+                if(targetTable === 'evalHtmlLeft') evalHtmlLeft += html; else evalHtmlRight += html;
+                rowCount++;
+            }
+            
+            // --- เพิ่มค่าโปรตีนเฉลี่ยจากกลุ่มโปรตีนสูงและโปรตีนต่ำ ลงในตาราง 5.1 ด้านขวา ---
+            if (highRatioSum > 0) {
+                let targetTable = (rowCount % 2 === 0) ? 'evalHtmlLeft' : 'evalHtmlRight';
+                let html = `<tr><td style="text-align:left; color:#1565C0;">% โปรตีนเฉลี่ยกลุ่มโปรตีนสูง (ฐานแห้ง)</td><td>-</td><td style="font-weight:bold;">${highAvgP.toFixed(2)}%</td><td>-</td></tr>`;
+                if(targetTable === 'evalHtmlLeft') evalHtmlLeft += html; else evalHtmlRight += html;
+                rowCount++;
+            }
+            
+            if (lowRatioSum > 0) {
+                let targetTable = (rowCount % 2 === 0) ? 'evalHtmlLeft' : 'evalHtmlRight';
+                let html = `<tr><td style="text-align:left; color:#1565C0;">% โปรตีนเฉลี่ยกลุ่มโปรตีนต่ำ (ฐานแห้ง)</td><td>-</td><td style="font-weight:bold;">${lowAvgP.toFixed(2)}%</td><td>-</td></tr>`;
+                if(targetTable === 'evalHtmlLeft') evalHtmlLeft += html; else evalHtmlRight += html;
+                rowCount++;
+            }
+
+            if (rowCount === 0) {
+                evalHtmlLeft = `<tr><td colspan="4" style="text-align:center; color:#757575;">ไม่พบการพิจารณาสเปกเป้าหมายในส่วนที่ 1</td></tr>`;
+                evalHtmlRight = `<tr><td colspan="4" style="text-align:center; color:#757575;">ไม่พบการพิจารณาสเปกเป้าหมายในส่วนที่ 1</td></tr>`;
+            }
+
+            let eL = document.getElementById('eval_left'); if(eL) eL.innerHTML = evalHtmlLeft;
+            let eR = document.getElementById('eval_right'); if(eR) eR.innerHTML = evalHtmlRight;
+
+            // สัดส่วนพืชสัตว์ 5.3
+            let ratioPass = true;
+            let s52Cont = document.getElementById('sec5_2_container');
+            let ePSource = document.getElementById('eval_protein_source');
+            
+            if (isSpecRatio_Active) {
+                if(s52Cont) s52Cont.style.display = 'block';
+                let actualRatioP = 0, actualRatioA = 0;
+                if (totAnimalProt > 0) { actualRatioP = (totPlantProt/totAnimalProt); actualRatioA = 1; } 
+                else if (totPlantProt > 0) { actualRatioP = 1; actualRatioA = 0; }
+                
+                let targetFrac = 0;
+                if((ratioP_Spec + ratioA_Spec) > 0) targetFrac = ratioP_Spec / (ratioP_Spec + ratioA_Spec);
+                
+                let actualFrac = (totPlantProt + totAnimalProt > 0) ? (totPlantProt / (totPlantProt + totAnimalProt)) : 0;
+                ratioPass = Math.abs(actualFrac - targetFrac) <= 0.05;
+                
+                let status = ratioPass ? '<span class="status-pass" title="อนุโลมความคลาดเคลื่อน 5%">✓ ผ่าน</span>' : '<span class="status-fail">X ไม่ผ่าน</span>';
+
+                if(ePSource) {
+                    ePSource.innerHTML = `
+                        <tr><td style="text-align:left;">โปรตีนที่ได้จากพืช (Plant Protein)</td><td style="color:#2e7d32; font-weight:bold;">${totPlantProt.toFixed(2)}%</td></tr>
+                        <tr><td style="text-align:left;">โปรตีนที่ได้จากสัตว์ (Animal Protein)</td><td style="color:#c62828; font-weight:bold;">${totAnimalProt.toFixed(2)}%</td></tr>
+                        ${totOtherProt > 0 ? `<tr><td style="text-align:left;">โปรตีนอื่นๆ (Other Protein)</td><td style="color:#757575; font-weight:bold;">${totOtherProt.toFixed(2)}%</td></tr>` : ''}
+                        <tr style="background:#e8f5e9;">
+                            <td style="text-align:left; font-weight:bold;">สัดส่วน พืช : สัตว์ ที่คำนวณได้จริง</td>
+                            <td style="font-weight:bold; font-size:16px;">${actualRatioP.toFixed(2)} : ${actualRatioA.toFixed(2)} &nbsp;&nbsp; ${status}</td>
+                        </tr>
+                    `;
+                }
+            } else {
+                if(s52Cont) s52Cont.style.display = 'none';
+            }
+
+            // Update Economics Before Rating
+            updateEconomicsSafe();
+
+            // --- 5.6 การวิเคราะห์เชิงพรรณนาแบบสมบูรณ์และตัดเกรด ---
+            let score = 100;
+            let gradeTitle = ""; let gradeColor = ""; let feedbackMsg = "";
+            
+            let fcrInp = document.getElementById('pred_fcr');
+            let sellInp = document.getElementById('sell_price');
+            let cRatioInp = document.getElementById('cost_ratio');
+            
+            let fcr = (fcrInp && !isNaN(parseFloat(fcrInp.value))) ? parseFloat(fcrInp.value) : 1.5;
+            let sellPrice = (sellInp && !isNaN(parseFloat(sellInp.value))) ? parseFloat(sellInp.value) : 60;
+            let cRatio = (cRatioInp && !isNaN(parseFloat(cRatioInp.value))) ? parseFloat(cRatioInp.value) : 70;
+            
+            let opCostPerKg = globalCostPerKg * 0.10;
+            let feedCostPerKg = globalCostPerKg + opCostPerKg;
+            let feedPerMeat = feedCostPerKg * fcr;
+            let totalProd = (cRatio > 0) ? (feedPerMeat / (cRatio / 100)) : 0;
+            let profit = sellPrice - totalProd;
+
+            let qaListCont = document.getElementById('qa_list_container');
+
+            if (sumPct <= 0 || sumPct > 100.1) {
+                score = 0;
+                gradeTitle = "🚨 ข้อมูลไม่สมบูรณ์ (No Data)"; 
+                gradeColor = "#757575"; 
+                feedbackMsg = "⚠️ กรุณาป้อนข้อมูลปริมาณวัตถุดิบให้เรียบร้อยก่อนครับ ระบบถึงจะประมวลผลได้";
+                if(qaListCont) qaListCont.innerHTML = `<ul><li style="color:#757575;">- รอข้อมูล -</li></ul>`;
+            } else {
+                if(profit <= 0) deductCount += 2; 
+                if(isSpecRatio_Active && !ratioPass) deductCount++;
+
+                score -= (deductCount * 10); if(score < 0) score = 0;
+
+                if (score === 100) {
+                    gradeTitle = "🏆 เกรดพรีเมียม (Premium Quality)"; gradeColor = "#2e7d32"; 
+                    feedbackMsg = "🌟 ยินดีด้วยครับ! อาหารสูตรนี้สมบูรณ์แบบตามสเปกที่ตั้งไว้ และมีความคุ้มค่าเชิงพาณิชย์สูง";
+                } else if (score >= 70) {
+                    gradeTitle = "⭐ เกรดมาตรฐาน (Standard Quality)"; gradeColor = "#ef6c00"; 
+                    feedbackMsg = "⚠️ อาหารสูตรนี้ผ่านเกณฑ์ส่วนใหญ่ แต่อาจต้องปรับปรุงคุณสมบัติบางประการ หรือลดต้นทุนเพื่อให้มีกำไรมากขึ้น";
+                } else {
+                    gradeTitle = "🚨 ควรปรับปรุง (Needs Improvement)"; gradeColor = "#c62828"; 
+                    feedbackMsg = "❌ อาหารสูตรนี้ไม่ผ่านเกณฑ์หลักหลายรายการ และมีความเสี่ยงต่อการขาดทุน ควรปรับสัดส่วนวัตถุดิบใหม่ครับ";
+                }
+
+                let qaListHtml = "";
+                let sp = document.getElementById('target_species');
+                let customSpInp = document.getElementById('custom_species_name');
+                let spName = "สัตว์น้ำ";
+                if (sp) {
+                    if (sp.value === 'custom') {
+                        spName = (customSpInp && customSpInp.value.trim() !== '') ? customSpInp.value : "สัตว์น้ำที่กำหนดเอง";
+                    } else if (sp.selectedIndex >= 0 && sp.options.length > 0) {
+                        spName = sp.options[sp.selectedIndex].text;
+                    }
+                }
+                
+                let fFormInp = document.getElementById('feed_form');
+                let feedForm = fFormInp ? fFormInp.value : 'dry';
+
+                // 1. ความเหมาะสมต่อชนิดสัตว์น้ำ
+                let nutriMsg = `สูตรนี้มีปริมาณโปรตีนเฉลี่ย ${totP.toFixed(2)}% ซึ่งถูกคำนวณชดเชยน้ำหนักน้ำ (ฐานแห้ง) เรียบร้อยแล้ว เหมาะสมสำหรับนำไปเป็นอาหารเลี้ยง <strong>${spName}</strong> การควบคุมโปรตีนให้ได้ตามเป้าหมายและใช้แหล่งโปรตีนที่มีคุณภาพ จะช่วยส่งเสริมอัตราการเจริญเติบโต การสร้างเนื้อ และลดปัญหาปลาแกร็นได้อย่างมีประสิทธิภาพ`;
+                qaListHtml += `<h4>💡 ความเหมาะสมของโภชนาการ (Nutrition Appropriateness):</h4><ul><li style="line-height:1.6; margin-bottom:10px;">${nutriMsg}</li></ul>`;
+
+                // 2. วิเคราะห์กระบวนการผลิต (กายภาพ)
+                let physMsg = "";
+                if (feedForm === 'dry') {
+                    physMsg = `<strong>การผลิตอาหารสภาพแห้ง (Dry Feed):</strong> สูตรนี้ควบคุมความชื้นให้อยู่ในระดับต่ำและปลอดภัย เหมาะสมอย่างยิ่งต่อกระบวนการอัดรีดความร้อนสูง (Extrusion) เพื่อผลิตอาหารเม็ดลอยน้ำ หรือเข้าเครื่องอัดเม็ดแบบจม (Pellet mill) อาหารที่ได้จะมีความคงทน สามารถบรรจุถุงเก็บรักษาได้นาน และช่วยลดความเสี่ยงจากการเกิดเชื้อราหรือสารพิษอะฟลาทอกซินในระหว่างการเก็บรักษาครับ`;
+                } else {
+                    physMsg = `<strong>การผลิตอาหารกึ่งเปียก (Semi-Moist Feed):</strong> สูตรนี้ออกแบบมาเพื่อทำอาหารสภาพสดหรือกึ่งเปียก (ความชื้นสูงกว่าอาหารเม็ดทั่วไป) เหมาะสำหรับการนำไปปั้นเม็ดสดด้วยเครื่องอัดบดเนื้อ (Meat mincer) หรือผสมให้สัตว์น้ำกินเองโดยตรงในฟาร์ม อาหารชนิดนี้มีความน่ากินสูง ปลาย่อยและดูดซึมได้ง่าย แต่ควรบริหารจัดการให้ปลากินให้หมดแบบวันต่อวัน หรือเก็บแช่แข็ง เพื่อหลีกเลี่ยงการบูดเสียและเชื้อราครับ`;
+                }
+                qaListHtml += `<h4>🔘 ลักษณะคุณภาพทางกายภาพและกระบวนการผลิต (Physical & Processing):</h4><ul><li style="line-height:1.6;">${physMsg}</li></ul>`;
+
+                // 3. วิเคราะห์ความคุ้มค่า (เน้นต้นทุนค่าอาหารต่อเนื้อปลา)
+                let econText = "";
+                let profitMargin = (sellPrice > 0) ? (profit / sellPrice) * 100 : 0;
+                if (profit > 0) {
+                    econText = `จากสูตรอาหารที่จัดทำขึ้นนี้ <strong>ประเมินว่ามีความคุ้มค่าในการลงทุนเชิงพาณิชย์สูง</strong> เนื่องจากเมื่อนำอาหารต้นทุน ${globalCostPerKg.toFixed(2)} บาท/กก. ไปใช้เลี้ยงสัตว์น้ำโดยมีเป้าหมาย FCR ที่ ${fcr} จะทำให้ <strong>"ต้นทุนค่าอาหารต่อการสร้างเนื้อสัตว์น้ำ 1 กิโลกรัม" อยู่ที่เพียง ${feedPerMeat.toFixed(2)} บาท</strong> ซึ่งเมื่อนำไปหักลบกับราคาขายที่ ${sellPrice} บาท ส่งผลให้มีอัตรากำไรขั้นต้นถึง ${profitMargin.toFixed(1)}% ถือเป็นสูตรที่ตอบโจทย์ความยั่งยืนทางการเงินของฟาร์มได้อย่างยอดเยี่ยมครับ`;
+                } else {
+                    econText = `จากสูตรอาหารที่จัดทำขึ้นนี้ <strong>ประเมินว่ามีความเสี่ยงสูงและยังไม่คุ้มค่าในการลงทุน</strong> เนื่องจากต้นทุนอาหารค่อนข้างสูง (${globalCostPerKg.toFixed(2)} บาท/กก.) เมื่อนำไปเลี้ยงตาม FCR ที่ ${fcr} จะทำให้ <strong>"ต้นทุนค่าอาหารต่อการสร้างเนื้อสัตว์น้ำ 1 กิโลกรัม" พุ่งไปถึง ${feedPerMeat.toFixed(2)} บาท</strong> ซึ่งเมื่อนำไปรวมต้นทุนแฝงอื่นๆ จะสูงกว่าราคาที่ขายได้ (${sellPrice} บาท) <strong>ส่งผลให้ขาดทุนสุทธิ ${Math.abs(profit).toFixed(2)} บาทต่อกิโลกรัม</strong><br><br>💡 <em>ข้อเสนอแนะ:</em> ควรพิจารณาปรับลดหรือเปลี่ยนกลุ่มวัตถุดิบที่มีราคาแพงออก หรือเพิ่มปริมาณวัตถุดิบทดแทน เพื่อดึงต้นทุนอาหารต่อกิโลกรัมให้ต่ำลงครับ`;
+                }
+                qaListHtml += `<h4>💰 บทสรุปความคุ้มค่าในการลงทุน (Economic Viability):</h4><ul><li style="line-height:1.6;">${econText}</li></ul>`;
+
+                if(qaListCont) qaListCont.innerHTML = qaListHtml;
+            }
+
+            let gb = document.getElementById('qa_grade_box'); if(gb) gb.style.backgroundColor = gradeColor;
+            let gt = document.getElementById('qa_grade_title'); if(gt) gt.innerText = gradeTitle;
+            let gs = document.getElementById('qa_grade_score'); if(gs) gs.innerText = `${score} / 100`;
+            
+            let feedbackElem = document.getElementById('qa_feedback');
+            if(feedbackElem) {
+                feedbackElem.innerHTML = feedbackMsg;
+                if (sumPct <= 0 || sumPct > 100.1) {
+                    feedbackElem.style.color = "#424242";
+                    feedbackElem.style.backgroundColor = "#eeeeee";
+                    feedbackElem.style.borderLeftColor = "#9e9e9e";
+                } else {
+                    feedbackElem.style.color = (score===100) ? "#33691e" : ((score>=70)? "#e65100" : "#b71c1c");
+                    feedbackElem.style.backgroundColor = (score===100) ? "#dcedc8" : ((score>=70)? "#ffe0b2" : "#ffcdd2");
+                    feedbackElem.style.borderLeftColor = (score===100) ? "#8bc34a" : ((score>=70)? "#ff9800" : "#f44336");
+                }
+            }
+        } catch (error) {
+            console.error("Error Detail: ", error);
+            alert("เกิดข้อผิดพลาดในการประมวลผลระบบ กรุณาตรวจสอบว่ากรอกข้อมูลครบถ้วน: " + error.message);
+        }
+    }
+
+    function updateEconomicsSafe() {
+        try {
+            let rawCostPerKg = globalCostPerKg || 0;
+            let opCostPerKg = rawCostPerKg * 0.10;
+            let feedCostPerKg = rawCostPerKg + opCostPerKg;
+            
+            let elRaw = document.getElementById('res_raw_cost'); if(elRaw) elRaw.innerText = rawCostPerKg.toFixed(2);
+            let elOp = document.getElementById('res_op_cost'); if(elOp) elOp.innerText = opCostPerKg.toFixed(2);
+            let elTot = document.getElementById('res_total_feed_cost'); if(elTot) elTot.innerText = feedCostPerKg.toFixed(2);
+
+            let fcrInp = document.getElementById('pred_fcr');
+            let sellInp = document.getElementById('sell_price');
+            let cRatioInp = document.getElementById('cost_ratio');
+
+            let fcr = (fcrInp && !isNaN(parseFloat(fcrInp.value))) ? parseFloat(fcrInp.value) : 1.5;
+            let sellPrice = (sellInp && !isNaN(parseFloat(sellInp.value))) ? parseFloat(sellInp.value) : 60;
+            let ratio = (cRatioInp && !isNaN(parseFloat(cRatioInp.value))) ? parseFloat(cRatioInp.value) : 70;
+
+            let feedPerMeat = feedCostPerKg * fcr;
+            let totalProd = (ratio > 0) ? (feedPerMeat / (ratio / 100)) : 0;
+            let profit = sellPrice - totalProd;
+
+            let elFeedMeat = document.getElementById('res_feed_per_meat'); if(elFeedMeat) elFeedMeat.innerText = feedPerMeat.toFixed(2);
+            let elTotProd = document.getElementById('res_total_prod'); if(elTotProd) elTotProd.innerText = totalProd.toFixed(2);
+            
+            let profitElem = document.getElementById('res_profit_loss');
+            if(profitElem) {
+                profitElem.innerText = profit.toFixed(2);
+                profitElem.style.color = profit >= 0 ? "#2e7d32" : "#c62828";
+            }
+        } catch(e) {
+            console.error("Economics update error:", e);
+        }
+    }
+</script>
+</body>
+</html>
